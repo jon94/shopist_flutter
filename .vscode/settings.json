@@ -1,0 +1,25 @@
+{
+    "workbench.colorCustomizations": {
+        "activityBar.activeBackground": "#5453ab",
+        "activityBar.activeBorder": "#c07f7e",
+        "activityBar.background": "#5453ab",
+        "activityBar.foreground": "#e7e7e7",
+        "activityBar.inactiveForeground": "#e7e7e799",
+        "activityBarBadge.background": "#c07f7e",
+        "activityBarBadge.foreground": "#15202b",
+        "sash.hoverBorder": "#5453ab",
+        "statusBar.background": "#434289",
+        "statusBar.foreground": "#e7e7e7",
+        "statusBarItem.hoverBackground": "#5453ab",
+        "statusBarItem.remoteBackground": "#434289",
+        "statusBarItem.remoteForeground": "#e7e7e7",
+        "titleBar.activeBackground": "#434289",
+        "titleBar.activeForeground": "#e7e7e7",
+        "titleBar.inactiveBackground": "#43428999",
+        "titleBar.inactiveForeground": "#e7e7e799"
+    },
+    "peacock.color": "#434289",
+    "cSpell.words": [
+        "Shopist"
+    ]
+}
