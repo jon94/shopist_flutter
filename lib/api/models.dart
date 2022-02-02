@@ -22,3 +22,24 @@ class Category {
       _$CategoryFromJson(json);
   Map<String, dynamic> toJson() => _$CategoryToJson(this);
 }
+
+@JsonSerializable()
+class Product {
+  final String name;
+  final String price;
+  final String cover;
+  final int id;
+  final bool isInStock;
+
+  Product({
+    required this.name,
+    required this.price,
+    required this.cover,
+    required this.id,
+    required this.isInStock,
+  });
+
+  factory Product.fromJson(Map<String, dynamic> json) =>
+      _$ProductFromJson(json);
+  Map<String, dynamic> toJson() => _$ProductToJson(this);
+}

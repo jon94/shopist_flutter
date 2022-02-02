@@ -4,7 +4,9 @@
 
 import 'package:datadog_sdk/datadog_sdk.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import 'api/shopist_api.dart';
 import 'screens/home_screen.dart';
 
 class ShopistApp extends StatefulWidget {
@@ -15,13 +17,32 @@ class ShopistApp extends StatefulWidget {
 }
 
 class _ShopistAppState extends State<ShopistApp> {
+  late DatadogNavigationObserver navigationObserver;
+  late ShopistApi api;
+
+  @override
+  void initState() {
+    super.initState();
+    navigationObserver =
+        DatadogNavigationObserver(datadogSdk: DatadogSdk.instance);
+    api = ShopistApi('shopist.io');
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Shopist',
-      theme: ThemeData(primarySwatch: Colors.deepPurple),
-      home: const HomeScreen(),
-      navigatorObservers: [DatadogNavigationObserver()],
+    return DatadogNavigationObserverProvider(
+      navObserver: navigationObserver,
+      child: Provider.value(
+        value: api,
+        child: MaterialApp(
+          title: 'Shopist',
+          theme: ThemeData(primarySwatch: Colors.deepPurple),
+          navigatorObservers: [
+            navigationObserver,
+          ],
+          home: const HomeScreen(),
+        ),
+      ),
     );
   }
 }

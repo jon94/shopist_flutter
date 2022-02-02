@@ -13,15 +13,25 @@ import 'shopist_app.dart';
 void main() async {
   await dotenv.load(mergeWith: Platform.environment);
 
+  var firstPartyHost = 'shopist.io';
+
   final ddConfig = DdSdkConfiguration(
     clientToken: dotenv.get('DD_CLIENT_TOKEN'),
     env: dotenv.get('DD_ENV'),
     trackingConsent: TrackingConsent.granted,
-    loggingConfiguration: LoggingConfiguration(),
+    firstPartyHosts: [firstPartyHost],
+    trackHttpClient: true,
+    loggingConfiguration: LoggingConfiguration(
+      printLogsToConsole: true,
+    ),
     tracingConfiguration: TracingConfiguration(),
     rumConfiguration: RumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
     ),
   );
-  await DatadogSdk.runApp(ddConfig, () => runApp(const ShopistApp()));
+  await DatadogSdk.runApp(ddConfig, () {
+    DatadogSdk.instance.sdkVerbosity = Verbosity.debug;
+
+    runApp(const ShopistApp());
+  });
 }

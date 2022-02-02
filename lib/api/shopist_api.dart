@@ -3,6 +3,7 @@
 // Copyright 2019-2022 Datadog, Inc.
 
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 import 'models.dart';
@@ -18,6 +19,17 @@ class ShopistApi {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       var jsonBody = json.decode(response.body) as List;
       return jsonBody.map((e) => Category.fromJson(e)).toList();
+    }
+
+    return [];
+  }
+
+  Future<List<Product>> getProducts(Category category) async {
+    var url = Uri.parse('https://$shopistDomain/category_${category.id}.json');
+    var response = await http.get(url);
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      var jsonBody = json.decode(response.body) as List;
+      return jsonBody.map((e) => Product.fromJson(e)).toList();
     }
 
     return [];

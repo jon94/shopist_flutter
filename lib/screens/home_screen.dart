@@ -3,11 +3,14 @@
 // Copyright 2019-2022 Datadog, Inc.
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:transparent_image/transparent_image.dart';
 
 import '../api/models.dart';
 import '../api/shopist_api.dart';
-
-import 'loading_widget.dart';
+import '../common_widgets/loading_widget.dart';
+import '../common_widgets/shopist_scaffold.dart';
+import 'catalog_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -17,8 +20,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Future? _loadingFuture;
-  List<Category>? _categories;
+  Future<List<Category>>? _loadingFuture;
 
   @override
   void initState() {
@@ -26,29 +28,38 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadingFuture = _fetchCategories();
   }
 
-  Future<void> _fetchCategories() async {
-    var categories = await ShopistApi('shopist.io').getCategories();
-    setState(() {
-      _categories = categories;
-    });
+  Future<List<Category>> _fetchCategories() async {
+    var api = Provider.of<ShopistApi>(context, listen: false);
+    var categories = await api.getCategories();
+    return categories;
+  }
+
+  void _onItemTapped(Category category) {
+    Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => CatalogScreen(category: category)));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Categories'),
-      ),
+    return ShopistScaffold(
+      title: const Text('Categories'),
       body: LoadingWidget(
         future: _loadingFuture!,
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          child: ListView.builder(
-            itemCount: _categories?.length ?? 0,
-            itemBuilder: (context, i) =>
-                CategoryTile(category: _categories![i]),
-          ),
-        ),
+        builder: (context, List<Category> data) {
+          return Container(
+            padding: const EdgeInsets.all(8),
+            child: GridView.builder(
+              itemCount: data.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 1,
+              ),
+              itemBuilder: (context, i) => CategoryTile(
+                category: data[i],
+                onTap: () => _onItemTapped(data[i]),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -56,14 +67,46 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class CategoryTile extends StatelessWidget {
   final Category category;
+  final VoidCallback onTap;
 
   const CategoryTile({
     Key? key,
     required this.category,
+    required this.onTap,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return Text(category.title);
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(12),
+      child: AspectRatio(
+        aspectRatio: 4 / 3,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: Container(color: theme.splashColor),
+              ),
+              Positioned.fill(
+                child: FadeInImage.memoryNetwork(
+                  placeholder: kTransparentImage,
+                  image: category.cover,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Center(
+                child: Text(
+                  category.title,
+                  style:
+                      theme.textTheme.headline3?.copyWith(color: Colors.white),
+                ),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

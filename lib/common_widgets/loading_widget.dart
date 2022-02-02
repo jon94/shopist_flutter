@@ -4,14 +4,16 @@
 
 import 'package:flutter/material.dart';
 
-class LoadingWidget extends StatelessWidget {
-  final Future future;
-  final Widget child;
+typedef LoadedBuilder<T> = Widget Function(BuildContext context, T data);
+
+class LoadingWidget<T> extends StatelessWidget {
+  final Future<T> future;
+  final LoadedBuilder<T> builder;
 
   const LoadingWidget({
     Key? key,
     required this.future,
-    required this.child,
+    required this.builder,
   }) : super(key: key);
 
   @override
@@ -20,7 +22,7 @@ class LoadingWidget extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         return snapshot.connectionState == ConnectionState.done
-            ? child
+            ? builder(context, snapshot.data as T)
             : const Center(
                 child: CircularProgressIndicator(),
               );
