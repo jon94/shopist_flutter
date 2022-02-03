@@ -2,7 +2,12 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
+import 'package:badges/badges.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../cart.dart';
+import '../screens/cart_screen.dart';
 
 class ShopistScaffold extends StatelessWidget {
   final Widget? title;
@@ -11,17 +16,50 @@ class ShopistScaffold extends StatelessWidget {
   const ShopistScaffold({Key? key, this.title, required this.body})
       : super(key: key);
 
+  void _onCartTapped(BuildContext context) {
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      transitionDuration: const Duration(milliseconds: 300),
+      barrierLabel: '',
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curveVale = Curves.easeInOut.transform(animation.value) - 1.0;
+
+        return Transform.translate(
+          offset: Offset(0.0, curveVale * -1000),
+          child: child,
+        );
+      },
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return const CartScreen();
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final cart = Provider.of<Cart>(context);
+
     return Scaffold(
       appBar: AppBar(
         title: title,
         actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.shopping_cart),
-            tooltip: 'Open your cart',
-          )
+          Badge(
+            position: BadgePosition.topEnd(top: 0, end: 3),
+            badgeColor: Colors.redAccent,
+            showBadge: cart.items.isNotEmpty,
+            shape: BadgeShape.circle,
+            badgeContent: Text(
+              cart.items.length > 9 ? '9+' : cart.items.length.toString(),
+              style: const TextStyle(color: Colors.white),
+            ),
+            animationType: BadgeAnimationType.scale,
+            child: IconButton(
+              onPressed: () => _onCartTapped(context),
+              icon: const Icon(Icons.shopping_cart),
+              tooltip: 'Open your cart',
+            ),
+          ),
         ],
       ),
       body: body,

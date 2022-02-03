@@ -1,0 +1,300 @@
+// Unless explicitly stated otherwise all files in this repository are licensed under the Apache License Version 2.0.
+// This product includes software developed at Datadog (https://www.datadoghq.com/).
+// Copyright 2019-2022 Datadog, Inc.
+
+import 'package:datadog_sdk/datadog_sdk.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../api/models.dart';
+import '../cart.dart';
+
+final currencyFormatter = NumberFormat.currency(symbol: '€');
+
+class CartScreen extends StatefulWidget {
+  const CartScreen({Key? key}) : super(key: key);
+
+  @override
+  _CartScreenState createState() => _CartScreenState();
+}
+
+class _CartScreenState extends State<CartScreen>
+    with RouteAware, DatadogRouteAwareMixin {
+  Cart? cart;
+  Future<ChargeBreakdown>? _breakdownFuture;
+
+  @override
+  void didPush() {
+    cart = Provider.of<Cart>(context);
+    _breakdownFuture = cart?.generateBreakdown();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    cart = Provider.of<Cart>(context);
+    _breakdownFuture = cart?.generateBreakdown();
+  }
+
+  void _onProductCountChanged(Product product, int count) async {
+    if (cart == null || count <= 0) {
+      var result = await _showRemovalDialog();
+      if (result != null && result) {
+        cart!.remove(product);
+      }
+    } else {
+      cart!.changeQuantity(product, count);
+    }
+  }
+
+  Future<bool?> _showRemovalDialog() {
+    return showDialog<bool>(
+      context: context,
+      builder: (context) {
+        void popWithResult(bool result) {
+          Navigator.of(context).pop(result);
+        }
+
+        return AlertDialog(
+          title: const Text('Remove Item?'),
+          content:
+              const Text('Do you want to remove this item from your cart?'),
+          actions: [
+            TextButton(
+              onPressed: () => popWithResult(false),
+              child: const Text('No'),
+            ),
+            TextButton(
+              onPressed: () => popWithResult(true),
+              child: const Text('Yes'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    var items = cart?.items ?? <CartRow>[];
+    return SafeArea(
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Scaffold(
+            appBar: AppBar(
+              title: const Text('Cart'),
+              leading: const CloseButton(),
+            ),
+            floatingActionButton: FloatingActionButton(
+              child: const Icon(Icons.credit_card),
+              onPressed: () {},
+            ),
+            body: ListView.builder(
+              padding: const EdgeInsets.only(
+                // Allow scrolling over the FAB
+                bottom: kFloatingActionButtonMargin + 64,
+              ),
+              itemCount: items.length + 1,
+              itemBuilder: (context, index) {
+                if (index < items.length) {
+                  var row = items[index];
+                  return CartProductRow(
+                    row: row,
+                    onQuantityChanged: (newQuantity) =>
+                        _onProductCountChanged(row.product, newQuantity),
+                  );
+                } else {
+                  return FutureBuilder(
+                    future: _breakdownFuture,
+                    builder: (context, AsyncSnapshot snapshot) {
+                      return Stack(
+                        children: [
+                          if (snapshot.hasData)
+                            ChargeBreakdownWidget(
+                              chargeBreakdown: snapshot.data!,
+                            ),
+                          if (snapshot.connectionState != ConnectionState.done)
+                            const Center(
+                              child: CircularProgressIndicator(),
+                            )
+                        ],
+                      );
+                    },
+                  );
+                }
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class CartProductRow extends StatelessWidget {
+  final CartRow row;
+  final QuantityChangeCallback onQuantityChanged;
+
+  const CartProductRow({
+    Key? key,
+    required this.row,
+    required this.onQuantityChanged,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      child: SizedBox(
+        height: 100,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: Image.network(
+                row.product.cover,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(
+              width: 12,
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          row.product.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text('(${row.product.formattedPrice})'),
+                      ],
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      QuantityWidget(
+                        quantity: row.count,
+                        onNewQuantity: onQuantityChanged,
+                      ),
+                      Expanded(
+                        child: Text(
+                          currencyFormatter.format(row.totalPrice),
+                          textAlign: TextAlign.right,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+typedef QuantityChangeCallback = void Function(int newQuantity);
+
+class QuantityWidget extends StatelessWidget {
+  static const double buttonSize = 50;
+
+  final int quantity;
+  final QuantityChangeCallback onNewQuantity;
+
+  const QuantityWidget({
+    Key? key,
+    required this.quantity,
+    required this.onNewQuantity,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(border: Border.all()),
+      child: Row(
+        children: [
+          SizedBox.square(
+            dimension: buttonSize,
+            child: TextButton(
+              onPressed: () => onNewQuantity(quantity - 1),
+              child: const Text('-'),
+            ),
+          ),
+          Text(
+            quantity.toString(),
+            textAlign: TextAlign.center,
+          ),
+          SizedBox.square(
+            dimension: buttonSize,
+            child: TextButton(
+              onPressed: () => onNewQuantity(quantity + 1),
+              child: const Text('+'),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class ChargeBreakdownWidget extends StatelessWidget {
+  final ChargeBreakdown chargeBreakdown;
+
+  const ChargeBreakdownWidget({Key? key, required this.chargeBreakdown})
+      : super(key: key);
+
+  Widget chargeRow(String name, double? amount) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(name),
+          ),
+          Text(currencyFormatter.format(amount ?? 0.0)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      children: [
+        chargeRow('Order Value', chargeBreakdown.orderValue),
+        chargeRow('Tax', chargeBreakdown.tax),
+        chargeRow('Shipping', chargeBreakdown.shipping),
+        chargeRow('Discount', chargeBreakdown.discount),
+        Container(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Total',
+                  style: theme.textTheme.headline5,
+                ),
+              ),
+              Text(
+                currencyFormatter.format(chargeBreakdown.total),
+                style: theme.textTheme.headline5,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}

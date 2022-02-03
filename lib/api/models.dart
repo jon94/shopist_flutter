@@ -31,6 +31,9 @@ class Product {
   final int id;
   final bool isInStock;
 
+  String get formattedPrice => '€$price';
+  double get priceNumber => double.parse(price);
+
   Product({
     required this.name,
     required this.price,

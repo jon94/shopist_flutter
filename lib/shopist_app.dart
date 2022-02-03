@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'api/shopist_api.dart';
+import 'cart.dart';
 import 'screens/home_screen.dart';
 
 class ShopistApp extends StatefulWidget {
@@ -32,8 +33,11 @@ class _ShopistAppState extends State<ShopistApp> {
   Widget build(BuildContext context) {
     return DatadogNavigationObserverProvider(
       navObserver: navigationObserver,
-      child: Provider.value(
-        value: api,
+      child: MultiProvider(
+        providers: [
+          Provider.value(value: api),
+          ChangeNotifierProvider(create: (_) => Cart())
+        ],
         child: MaterialApp(
           title: 'Shopist',
           theme: ThemeData(primarySwatch: Colors.deepPurple),
