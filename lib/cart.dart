@@ -31,6 +31,15 @@ class ChargeBreakdown {
     required this.discount,
     required this.total,
   });
+
+  ChargeBreakdown.empty()
+      : this(
+          orderValue: 0.0,
+          tax: 0.0,
+          shipping: 0.0,
+          discount: 0.0,
+          total: 0.0,
+        );
 }
 
 class Cart extends ChangeNotifier {
@@ -67,6 +76,10 @@ class Cart extends ChangeNotifier {
   }
 
   Future<ChargeBreakdown> generateBreakdown() async {
+    if (_cartItems.isEmpty) {
+      return ChargeBreakdown.empty();
+    }
+
     var tracer = DatadogSdk.instance.traces;
     final mainSpan = await tracer?.startSpan('Cart computation');
     await mainSpan?.setActive();
