@@ -9,4 +9,5 @@ stable release of the SDK instead of a local copy
 
 ## Getting Started
 
-
+After running `flutter pub get`, generate the model files by running 
+`flutter pub run build_runner_build`

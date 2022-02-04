@@ -67,6 +67,11 @@ class Cart extends ChangeNotifier {
     return _cartItems.firstWhereOrNull((row) => row.product == product) != null;
   }
 
+  void clear() {
+    _cartItems.clear();
+    notifyListeners();
+  }
+
   void changeQuantity(Product product, int quantity) {
     var row = _cartItems.firstWhereOrNull((row) => row.product == product);
     if (row != null) {

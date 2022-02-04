@@ -29,6 +29,8 @@ class _ProductScreenState extends State<ProductScreen>
 
   @override
   void didPush() {
+    super.didPush();
+
     final cart = Provider.of<Cart>(context);
     setState(() {
       isInCart = cart.hasProduct(widget.product);

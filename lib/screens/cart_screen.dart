@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
+import '../api/shopist_api.dart';
 import '../cart.dart';
 
 final currencyFormatter = NumberFormat.currency(symbol: '€');
@@ -23,9 +24,12 @@ class _CartScreenState extends State<CartScreen>
     with RouteAware, DatadogRouteAwareMixin {
   Cart? cart;
   Future<ChargeBreakdown>? _breakdownFuture;
+  bool performingPurchase = false;
 
   @override
   void didPush() {
+    super.didPush();
+
     cart = Provider.of<Cart>(context);
     _breakdownFuture = cart?.generateBreakdown();
   }
@@ -38,6 +42,9 @@ class _CartScreenState extends State<CartScreen>
   }
 
   void _onProductCountChanged(Product product, int count) async {
+    // Ignore when purchasing
+    if (performingPurchase) return;
+
     if (cart == null || count <= 0) {
       var result = await _showRemovalDialog();
       if (result != null && result) {
@@ -75,6 +82,49 @@ class _CartScreenState extends State<CartScreen>
     );
   }
 
+  Future<void> _showSimpleAlert(String title, String text) {
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(text),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Ok'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _performPurchase() async {
+    if (cart?.items.isNotEmpty ?? false) {
+      setState(() {
+        performingPurchase = true;
+      });
+
+      final api = Provider.of<ShopistApi>(context, listen: false);
+      final payment = Payment(checkout: Checkout.random());
+
+      try {
+        await api.checkout(payment, null);
+        await _showSimpleAlert('Nice!', 'Your order has been placed!');
+        cart?.clear();
+        Navigator.of(context).pop();
+      } on ShopistApiException {
+        await _showSimpleAlert(
+            'Uh oh..', 'Sorry, there was an error processing your request.');
+      } finally {
+        if (mounted) {
+          setState(() {
+            performingPurchase = false;
+          });
+        }
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     var items = cart?.items ?? <CartRow>[];
@@ -89,8 +139,10 @@ class _CartScreenState extends State<CartScreen>
               leading: const CloseButton(),
             ),
             floatingActionButton: FloatingActionButton(
-              child: const Icon(Icons.credit_card),
-              onPressed: () {},
+              child: performingPurchase
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Icon(Icons.credit_card),
+              onPressed: _performPurchase,
             ),
             body: ListView.builder(
               padding: const EdgeInsets.only(
