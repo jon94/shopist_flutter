@@ -10,6 +10,7 @@ import '../api/models.dart';
 import '../api/shopist_api.dart';
 import '../common_widgets/card_hero.dart';
 import '../common_widgets/loading_widget.dart';
+import '../common_widgets/scroll_listener.dart';
 import '../common_widgets/shopist_scaffold.dart';
 import 'product_screen.dart';
 
@@ -55,14 +56,16 @@ class _CatalogScreenState extends State<CatalogScreen>
         builder: (context, List<Product> data) {
           return Container(
             padding: const EdgeInsets.all(8),
-            child: GridView.builder(
-              itemCount: data.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 1,
-              ),
-              itemBuilder: (context, i) => ProductCard(
-                product: data[i],
-                onTap: () => _productTapped(data[i]),
+            child: ScrollListener(
+              child: GridView.builder(
+                itemCount: data.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 1,
+                ),
+                itemBuilder: (context, i) => ProductCard(
+                  product: data[i],
+                  onTap: () => _productTapped(data[i]),
+                ),
               ),
             ),
           );

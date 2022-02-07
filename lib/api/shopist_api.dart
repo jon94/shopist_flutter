@@ -4,18 +4,25 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
+import 'package:datadog_sdk/datadog_sdk.dart';
 import 'package:http/http.dart' as http;
 
+import '../testing_components/scenario.dart';
+import '../testing_components/sleeps.dart';
 import 'models.dart';
 
 class ShopistApi {
-  final String shopistDomain;
+  final Random _random = Random();
 
-  ShopistApi(this.shopistDomain);
+  final String shopistDomain;
+  final Scenario? scenario;
+
+  ShopistApi(this.shopistDomain, this.scenario);
 
   Future<List<Category>> getCategories() async {
-    var url = Uri.parse('https://$shopistDomain/categories.json');
+    var url = Uri.https(shopistDomain, 'categories.json');
     var response = await http.get(url);
     if (response.isSuccess) {
       var jsonBody = json.decode(response.body) as List;
@@ -26,7 +33,7 @@ class ShopistApi {
   }
 
   Future<List<Product>> getProducts(Category category) async {
-    var url = Uri.parse('https://$shopistDomain/category_${category.id}.json');
+    var url = Uri.https(shopistDomain, 'category_${category.id}.json');
     var response = await http.get(url);
     if (response.isSuccess) {
       var jsonBody = json.decode(response.body) as List;
@@ -52,6 +59,58 @@ class ShopistApi {
       return PaymentResponse.fromJson(jsonBody);
     } else {
       throw ShopistApiException();
+    }
+  }
+
+  Future<void> fakeFetchingShippingAndTax() async {
+    final url = Uri.https('api.$shopistDomain', 'shipping_tax.json');
+    await unblockedSleep(SleepDuration.short);
+    final resourceKey = url.pathSegments.join();
+    await DatadogSdk.instance.rum
+        ?.startResourceLoading(resourceKey, RumHttpMethod.get, url.toString());
+    await unblockedSleep(SleepDuration.short);
+
+    if (scenario?.hasErrors ?? false) {
+      await DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(
+          resourceKey, 'Shipping and taxes cannot be fetched from server');
+    } else {
+      await DatadogSdk.instance.rum
+          ?.stopResourceLoading(resourceKey, 200, RumResourceType.native);
+    }
+  }
+
+  Future<void> fakeUpdateInfoCall() async {
+    final url = Uri.https('api.$shopistDomain', 'update_info');
+    await unblockedSleep(SleepDuration.short);
+    final resourceKey = url.pathSegments.join();
+    await DatadogSdk.instance.rum
+        ?.startResourceLoading(resourceKey, RumHttpMethod.post, url.toString());
+    await unblockedSleep(SleepDuration.medium);
+
+    if (scenario?.hasErrors ?? false) {
+      await DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(
+          resourceKey, 'Info cannot be updated via server');
+    } else {
+      await DatadogSdk.instance.rum?.stopResourceLoading(resourceKey, 200,
+          RumResourceType.native, _random.nextInt(3072) + 1024);
+    }
+  }
+
+  Future<void> fakeFetchFontCall() async {
+    final url =
+        Uri.https('api.$shopistDomain', 'fonts/crimsontext_regular.ttf');
+    await unblockedSleep(SleepDuration.short);
+    final resourceKey = url.pathSegments.join();
+    await DatadogSdk.instance.rum
+        ?.startResourceLoading(resourceKey, RumHttpMethod.get, url.toString());
+    await unblockedSleep(SleepDuration.long);
+
+    if (scenario?.hasErrors ?? false) {
+      await DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(
+          resourceKey, 'Custom font cannot be fetched from server');
+    } else {
+      await DatadogSdk.instance.rum?.stopResourceLoading(resourceKey, 200,
+          RumResourceType.font, (_random.nextInt(128) + 128) * 1000);
     }
   }
 }

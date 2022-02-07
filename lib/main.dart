@@ -5,10 +5,14 @@
 import 'dart:io';
 
 import 'package:datadog_sdk/datadog_sdk.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'shopist_app.dart';
+import 'testing_components/scenario.dart';
+
+Scenario? scenario;
 
 void main() async {
   await dotenv.load(mergeWith: Platform.environment);
@@ -32,6 +36,21 @@ void main() async {
   await DatadogSdk.runApp(ddConfig, () {
     DatadogSdk.instance.sdkVerbosity = Verbosity.debug;
 
-    runApp(const ShopistApp());
+    var rum = DatadogSdk.instance.rum;
+    var user = scenario?.user;
+    if (user != null) {
+      DatadogSdk.instance
+          .setUserInfo(id: user.id, name: user.name, email: user.email);
+    }
+    rum?.addAttribute('hasPurchased', false);
+    rum?.addAttribute(
+      'network.override.client.ip',
+      user?.ipAddress ?? '127.0.0.1',
+    );
+
+    DatadogSdk.instance.logs
+        ?.addTag('build_configuration', kDebugMode ? 'debug' : 'release');
+
+    runApp(ShopistApp(scenario: scenario));
   });
 }

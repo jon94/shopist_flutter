@@ -7,6 +7,8 @@ import 'package:datadog_sdk/datadog_sdk.dart';
 import 'package:flutter/material.dart';
 
 import 'api/models.dart';
+import 'api/shopist_api.dart';
+import 'testing_components/sleeps.dart';
 
 class CartRow {
   final Product product;
@@ -80,10 +82,12 @@ class Cart extends ChangeNotifier {
     }
   }
 
-  Future<ChargeBreakdown> generateBreakdown() async {
+  Future<ChargeBreakdown> generateBreakdown(ShopistApi api) async {
     if (_cartItems.isEmpty) {
       return ChargeBreakdown.empty();
     }
+
+    await api.fakeFetchingShippingAndTax();
 
     var tracer = DatadogSdk.instance.traces;
     final mainSpan = await tracer?.startSpan('Cart computation');
@@ -95,8 +99,7 @@ class Cart extends ChangeNotifier {
     final orderValue =
         _cartItems.map((e) => e.totalPrice).reduce((a, b) => a + b);
     await orderValueSpan?.setTag('cart.orderValue', orderValue);
-    // TODO: Replace with random sleep
-    await Future.delayed(const Duration(milliseconds: 100));
+    await unblockedSleep(SleepDuration.short);
     await orderValueSpan?.finish();
 
     final taxAndShippingSpan =
@@ -116,7 +119,7 @@ class Cart extends ChangeNotifier {
       },
     );
     // TODO: Replace with random sleep
-    await Future.delayed(const Duration(milliseconds: 250));
+    await unblockedSleep(SleepDuration.long);
     await taxAndShippingSpan?.finish();
 
     final orderTotal = orderValue + tax + shipping;

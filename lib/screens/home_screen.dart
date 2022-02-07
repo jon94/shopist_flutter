@@ -2,6 +2,7 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
+import 'package:datadog_sdk/datadog_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:transparent_image/transparent_image.dart';
@@ -9,7 +10,10 @@ import 'package:transparent_image/transparent_image.dart';
 import '../api/models.dart';
 import '../api/shopist_api.dart';
 import '../common_widgets/loading_widget.dart';
+import '../common_widgets/scroll_listener.dart';
 import '../common_widgets/shopist_scaffold.dart';
+import '../main.dart';
+import '../testing_components/sleeps.dart';
 import 'catalog_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -20,12 +24,21 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  static bool didLogCurrentScenario = false;
+
   Future<List<Category>>? _loadingFuture;
 
   @override
   void initState() {
     super.initState();
     _loadingFuture = _fetchCategories();
+
+    if (!didLogCurrentScenario) {
+      DatadogSdk.instance.logs?.debug(
+          'Displaying `HomeScreen` for the first time',
+          {'current-scenario': scenario?.toJson()});
+      didLogCurrentScenario = true;
+    }
   }
 
   Future<List<Category>> _fetchCategories() async {
@@ -35,8 +48,17 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onItemTapped(Category category) {
+    _performHeavyCalculations();
     Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => CatalogScreen(category: category)));
+  }
+
+  void _performHeavyCalculations() {
+    // ignore: avoid_print
+    print('❌ Blocking main thread at ${DateTime.now()}');
+    blockedSleep(SleepDuration.reallyLong);
+    // ignore: avoid_print
+    print('✅ Unblocking main thread!');
   }
 
   @override
@@ -48,14 +70,16 @@ class _HomeScreenState extends State<HomeScreen> {
         builder: (context, List<Category> data) {
           return Container(
             padding: const EdgeInsets.all(8),
-            child: GridView.builder(
-              itemCount: data.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 1,
-              ),
-              itemBuilder: (context, i) => CategoryTile(
-                category: data[i],
-                onTap: () => _onItemTapped(data[i]),
+            child: ScrollListener(
+              child: GridView.builder(
+                itemCount: data.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 1,
+                ),
+                itemBuilder: (context, i) => CategoryTile(
+                  category: data[i],
+                  onTap: () => _onItemTapped(data[i]),
+                ),
               ),
             ),
           );

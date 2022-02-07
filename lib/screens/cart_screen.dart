@@ -2,6 +2,9 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
+import 'dart:async';
+import 'dart:math';
+
 import 'package:datadog_sdk/datadog_sdk.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +16,14 @@ import '../cart.dart';
 
 final currencyFormatter = NumberFormat.currency(symbol: '€');
 
+final _cartRandom = Random();
+Exception? randomException() {
+  if (_cartRandom.nextInt(40) == 0) {
+    return ShopistApiException();
+  }
+  return null;
+}
+
 class CartScreen extends StatefulWidget {
   const CartScreen({Key? key}) : super(key: key);
 
@@ -23,22 +34,30 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen>
     with RouteAware, DatadogRouteAwareMixin {
   Cart? cart;
-  Future<ChargeBreakdown>? _breakdownFuture;
+  Future<void>? _updateCartFuture;
+  ChargeBreakdown? _breakdown;
+
+  double totalAmount = 0.0;
   bool performingPurchase = false;
-
-  @override
-  void didPush() {
-    super.didPush();
-
-    cart = Provider.of<Cart>(context);
-    _breakdownFuture = cart?.generateBreakdown();
-  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _updateCartFuture = _updateCart();
+  }
+
+  Future<void> _updateCart() async {
     cart = Provider.of<Cart>(context);
-    _breakdownFuture = cart?.generateBreakdown();
+
+    final api = Provider.of<ShopistApi>(context, listen: false);
+
+    _breakdown = await cart?.generateBreakdown(api);
+
+    await DatadogSdk.instance.logs
+        ?.info('Cart is shown with ${cart?.items.length} items');
+
+    unawaited(api.fakeUpdateInfoCall());
+    unawaited(api.fakeFetchFontCall());
   }
 
   void _onProductCountChanged(Product product, int count) async {
@@ -109,10 +128,14 @@ class _CartScreenState extends State<CartScreen>
 
       try {
         await api.checkout(payment, null);
+        await DatadogSdk.instance.rum?.addUserAction(RumUserActionType.custom,
+            'Purchase', {'purchaseAmount': totalAmount});
         await _showSimpleAlert('Nice!', 'Your order has been placed!');
         cart?.clear();
         Navigator.of(context).pop();
       } on ShopistApiException {
+        await DatadogSdk.instance.rum
+            ?.addUserAction(RumUserActionType.custom, 'Purchase failed');
         await _showSimpleAlert(
             'Uh oh..', 'Sorry, there was an error processing your request.');
       } finally {
@@ -138,12 +161,19 @@ class _CartScreenState extends State<CartScreen>
               title: const Text('Cart'),
               leading: const CloseButton(),
             ),
-            floatingActionButton: FloatingActionButton(
-              child: performingPurchase
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : const Icon(Icons.credit_card),
-              onPressed: _performPurchase,
-            ),
+            floatingActionButton: FutureBuilder(
+                future: _updateCartFuture,
+                builder: (context, snapshot) {
+                  return snapshot.connectionState == ConnectionState.done
+                      ? FloatingActionButton(
+                          child: performingPurchase
+                              ? const CircularProgressIndicator(
+                                  color: Colors.white)
+                              : const Icon(Icons.credit_card),
+                          onPressed: _performPurchase,
+                        )
+                      : Container();
+                }),
             body: ListView.builder(
               padding: const EdgeInsets.only(
                 // Allow scrolling over the FAB
@@ -160,13 +190,15 @@ class _CartScreenState extends State<CartScreen>
                   );
                 } else {
                   return FutureBuilder(
-                    future: _breakdownFuture,
-                    builder: (context, AsyncSnapshot snapshot) {
+                    future: _updateCartFuture,
+                    builder: (context, snapshot) {
                       return Stack(
                         children: [
-                          if (snapshot.hasData)
+                          if (snapshot.connectionState ==
+                                  ConnectionState.done &&
+                              _breakdown != null)
                             ChargeBreakdownWidget(
-                              chargeBreakdown: snapshot.data!,
+                              chargeBreakdown: _breakdown!,
                             ),
                           if (snapshot.connectionState != ConnectionState.done)
                             const Center(

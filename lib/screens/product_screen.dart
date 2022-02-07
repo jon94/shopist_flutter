@@ -25,28 +25,14 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen>
     with RouteAware, DatadogRouteAwareMixin {
-  bool isInCart = false;
-
-  @override
-  void didPush() {
-    super.didPush();
-
-    final cart = Provider.of<Cart>(context);
-    setState(() {
-      isInCart = cart.hasProduct(widget.product);
-    });
-  }
-
   void _addToCart() {
     final cart = Provider.of<Cart>(context, listen: false);
     if (cart.hasProduct(widget.product)) {
       cart.remove(widget.product);
-      isInCart = false;
     } else {
       cart.add(widget.product);
-      isInCart = true;
     }
-    setState(() {});
+    DatadogSdk.instance.rum?.addAttribute('hasPurchased', false);
   }
 
   @override
@@ -84,8 +70,12 @@ class _ProductScreenState extends State<ProductScreen>
             ),
             ElevatedButton(
               onPressed: _addToCart,
-              child: Text(isInCart ? 'Remove From Cart' : 'Add To Cart'),
-            )
+              child: Consumer<Cart>(
+                builder: (_, cart, __) => Text(cart.hasProduct(widget.product)
+                    ? 'Remove From Cart'
+                    : 'Add To Cart'),
+              ),
+            ),
           ],
         ),
       ),

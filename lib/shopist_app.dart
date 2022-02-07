@@ -8,10 +8,14 @@ import 'package:provider/provider.dart';
 
 import 'api/shopist_api.dart';
 import 'cart.dart';
+import 'main.dart';
 import 'screens/home_screen.dart';
+import 'testing_components/scenario.dart';
 
 class ShopistApp extends StatefulWidget {
-  const ShopistApp({Key? key}) : super(key: key);
+  final Scenario? scenario;
+
+  const ShopistApp({Key? key, this.scenario}) : super(key: key);
 
   @override
   _ShopistAppState createState() => _ShopistAppState();
@@ -26,7 +30,7 @@ class _ShopistAppState extends State<ShopistApp> {
     super.initState();
     navigationObserver =
         DatadogNavigationObserver(datadogSdk: DatadogSdk.instance);
-    api = ShopistApi('shopist.io');
+    api = ShopistApi('shopist.io', scenario);
   }
 
   @override
