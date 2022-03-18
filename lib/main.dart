@@ -2,9 +2,9 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
-import 'dart:io';
+import 'dart:async';
 
-import 'package:datadog_sdk/datadog_sdk.dart';
+import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -14,9 +14,8 @@ import 'testing_components/scenario.dart';
 
 Scenario? scenario;
 
-void main() async {
-  await dotenv.load(mergeWith: Platform.environment);
-
+Future<void> _initializeDatadog() async {
+  await dotenv.load();
   var firstPartyHost = 'shopist.io';
 
   final ddConfig = DdSdkConfiguration(
@@ -33,24 +32,42 @@ void main() async {
       applicationId: dotenv.get('DD_APPLICATION_ID'),
     ),
   );
-  await DatadogSdk.runApp(ddConfig, () {
-    DatadogSdk.instance.sdkVerbosity = Verbosity.debug;
 
-    var rum = DatadogSdk.instance.rum;
-    var user = scenario?.user;
-    if (user != null) {
-      DatadogSdk.instance
-          .setUserInfo(id: user.id, name: user.name, email: user.email);
+  return await DatadogSdk.instance.initialize(ddConfig);
+}
+
+void main() async {
+  // If we have a scenario, that means the tester has
+  // initialized datadog and we don't need to.
+  await runZonedGuarded(() async {
+    WidgetsFlutterBinding.ensureInitialized();
+    if (scenario == null) {
+      await _initializeDatadog();
+    } else {
+      var user = scenario?.user;
+      if (user != null) {
+        DatadogSdk.instance
+            .setUserInfo(id: user.id, name: user.name, email: user.email);
+      }
+
+      final rum = DatadogSdk.instance.rum;
+
+      rum?.addAttribute('hasPurchased', false);
+      rum?.addAttribute(
+        'network.override.client.ip',
+        user?.ipAddress ?? '127.0.0.1',
+      );
     }
-    rum?.addAttribute('hasPurchased', false);
-    rum?.addAttribute(
-      'network.override.client.ip',
-      user?.ipAddress ?? '127.0.0.1',
-    );
 
     DatadogSdk.instance.logs
         ?.addTag('build_configuration', kDebugMode ? 'debug' : 'release');
 
     runApp(ShopistApp(scenario: scenario));
+  }, (e, s) {
+    DatadogSdk.instance.rum?.addErrorInfo(
+      e.toString(),
+      RumErrorSource.source,
+      stackTrace: s,
+    );
   });
 }

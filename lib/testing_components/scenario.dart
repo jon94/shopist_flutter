@@ -6,7 +6,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'scenario.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(explicitToJson: true)
 class Scenario {
   static const String environmentKey = 'env_var.scenario';
 
