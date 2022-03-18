@@ -5,7 +5,7 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:datadog_sdk/datadog_sdk.dart';
+import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -17,11 +17,10 @@ import '../cart.dart';
 final currencyFormatter = NumberFormat.currency(symbol: '€');
 
 final _cartRandom = Random();
-Exception? randomException() {
+void randomException() {
   if (_cartRandom.nextInt(40) == 0) {
-    return ShopistApiException();
+    throw ShopistApiException();
   }
-  return null;
 }
 
 class CartScreen extends StatefulWidget {
@@ -36,6 +35,7 @@ class _CartScreenState extends State<CartScreen>
   Cart? cart;
   Future<void>? _updateCartFuture;
   ChargeBreakdown? _breakdown;
+  DateTime? _pushTime;
 
   double totalAmount = 0.0;
   bool performingPurchase = false;
@@ -46,6 +46,12 @@ class _CartScreenState extends State<CartScreen>
     _updateCartFuture = _updateCart();
   }
 
+  @override
+  void didPush() {
+    super.didPush();
+    _pushTime = DateTime.now();
+  }
+
   Future<void> _updateCart() async {
     cart = Provider.of<Cart>(context);
 
@@ -53,7 +59,7 @@ class _CartScreenState extends State<CartScreen>
 
     _breakdown = await cart?.generateBreakdown(api);
 
-    await DatadogSdk.instance.logs
+    DatadogSdk.instance.logs
         ?.info('Cart is shown with ${cart?.items.length} items');
 
     unawaited(api.fakeUpdateInfoCall());
@@ -119,6 +125,14 @@ class _CartScreenState extends State<CartScreen>
 
   Future<void> _performPurchase() async {
     if (cart?.items.isNotEmpty ?? false) {
+      DatadogSdk.instance.rum?.addAttribute('hasPurchased', true);
+      if (_pushTime != null) {
+        final duration = DateTime.now().difference(_pushTime!);
+        final time = duration.inMilliseconds / 1000;
+        DatadogSdk.instance.logs
+            ?.info('Pay tapped in ${time.toStringAsFixed(2)} seconds');
+      }
+
       setState(() {
         performingPurchase = true;
       });
@@ -127,14 +141,15 @@ class _CartScreenState extends State<CartScreen>
       final payment = Payment(checkout: Checkout.random());
 
       try {
+        randomException();
         await api.checkout(payment, null);
-        await DatadogSdk.instance.rum?.addUserAction(RumUserActionType.custom,
+        DatadogSdk.instance.rum?.addUserAction(RumUserActionType.custom,
             'Purchase', {'purchaseAmount': totalAmount});
         await _showSimpleAlert('Nice!', 'Your order has been placed!');
         cart?.clear();
         Navigator.of(context).pop();
       } on ShopistApiException {
-        await DatadogSdk.instance.rum
+        DatadogSdk.instance.rum
             ?.addUserAction(RumUserActionType.custom, 'Purchase failed');
         await _showSimpleAlert(
             'Uh oh..', 'Sorry, there was an error processing your request.');

@@ -3,7 +3,7 @@
 // Copyright 2019-2022 Datadog, Inc.
 
 import 'package:collection/collection.dart';
-import 'package:datadog_sdk/datadog_sdk.dart';
+import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:flutter/material.dart';
 
 import 'api/models.dart';
@@ -90,27 +90,27 @@ class Cart extends ChangeNotifier {
     await api.fakeFetchingShippingAndTax();
 
     var tracer = DatadogSdk.instance.traces;
-    final mainSpan = await tracer?.startSpan('Cart computation');
-    await mainSpan?.setActive();
+    final mainSpan = tracer?.startSpan('Cart computation');
+    mainSpan?.setActive();
 
-    final orderValueSpan = await tracer?.startSpan('Order value computation');
-    await orderValueSpan?.setActive();
+    final orderValueSpan = tracer?.startSpan('Order value computation');
+    orderValueSpan?.setActive();
 
     final orderValue =
         _cartItems.map((e) => e.totalPrice).reduce((a, b) => a + b);
-    await orderValueSpan?.setTag('cart.orderValue', orderValue);
+    orderValueSpan?.setTag('cart.orderValue', orderValue);
     await unblockedSleep(SleepDuration.short);
-    await orderValueSpan?.finish();
+    orderValueSpan?.finish();
 
     final taxAndShippingSpan =
-        await tracer?.startSpan('Tax and shipping computation');
+        tracer?.startSpan('Tax and shipping computation');
     final tax = taxPercent * orderValue;
     final totalProductCount =
         _cartItems.map((e) => e.count).reduce((a, b) => a + b);
     final shipping = totalProductCount * shippingPerItem;
-    await taxAndShippingSpan?.setTag('cart.tax', tax);
-    await taxAndShippingSpan?.setTag('cart.shipping', shipping);
-    await DatadogSdk.instance.rum?.addErrorInfo(
+    taxAndShippingSpan?.setTag('cart.tax', tax);
+    taxAndShippingSpan?.setTag('cart.shipping', shipping);
+    DatadogSdk.instance.rum?.addErrorInfo(
       'Tax&shipping cost cannot be calculated, default cost is used',
       RumErrorSource.source,
       attributes: {
@@ -118,13 +118,12 @@ class Cart extends ChangeNotifier {
         'shipping': shipping,
       },
     );
-    // TODO: Replace with random sleep
     await unblockedSleep(SleepDuration.long);
-    await taxAndShippingSpan?.finish();
+    taxAndShippingSpan?.finish();
 
     final orderTotal = orderValue + tax + shipping;
-    await mainSpan?.setTag('cart.total', orderValue);
-    await mainSpan?.finish();
+    mainSpan?.setTag('cart.total', orderValue);
+    mainSpan?.finish();
 
     return ChargeBreakdown(
       orderValue: orderValue,
