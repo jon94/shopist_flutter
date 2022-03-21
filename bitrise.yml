@@ -49,22 +49,28 @@ workflows:
     - _generate_env
     - _launch_ios_simulator
     steps:
-    - flutter-test@1:
-        inputs:
-        - project_location: "$BITRISE_SOURCE_DIR"
-        - tests_path_pattern: "integration_test"
-        - additional_params: "-d iPhone"
+    - script:
+        title: iOS Scenarios
+        inputs: 
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            flutter test integration_test -d iPhone
+        - working_dir: "$BITRISE_SOURCE_DIR"
 
   test_android:
     before_run:
     - _generate_env
     - _launch_android
     steps:
-    - flutter-test@1:
-        inputs:
-        - project_location: "$BITRISE_SOURCE_DIR"
-        - tests_path_pattern: "integration_test"
-        - additional_params: "-d emulator"
+    - script:
+        title: Android Scenarios
+        inputs: 
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            flutter test integration_test -d emulator
+        - working_dir: "$BITRISE_SOURCE_DIR"
 
   _launch_android:
     steps:
