@@ -50,6 +50,7 @@ workflows:
     - _launch_ios_simulator
     steps:
     - script:
+        is_skippable: true
         title: iOS Scenarios
         inputs: 
         - content: |-
@@ -64,6 +65,7 @@ workflows:
     - _launch_android
     steps:
     - script:
+        is_skippable: true
         title: Android Scenarios
         inputs: 
         - content: |-
