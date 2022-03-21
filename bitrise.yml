@@ -1,0 +1,84 @@
+---
+format_version: '8'
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+project_type: flutter
+
+workflows:
+  primary:
+    before_run:
+    - test_ios
+    - test_android
+
+  build:
+    before_run:
+    - _generate_env
+    - _prepare_gradle_wrapper
+    steps: 
+    - flutter-build@0.14.0:
+        inputs:
+        - project_location: "$BITRISE_SOURCE_DIR"
+        - platform: both
+  
+  
+  _prepare_gradle_wrapper:
+    steps:
+    - script:
+        title: Get gradle wrapper
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            gradle wrapper
+        - working_dir: "$BITRISE_SOURCE_DIR/android"
+  
+  _launch_ios_simulator:
+    steps:
+    - script:
+        title: Launch iOS Simulator
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            flutter emulators --launch apple_ios_simulator
+            # Sleep while the simulator warms a bit
+            sleep 5
+
+  test_ios:
+    before_run:
+    - _generate_env
+    - _launch_ios_simulator
+    steps:
+    - flutter-test@1:
+        inputs:
+        - project_location: "$BITRISE_SOURCE_DIR"
+        - tests_path_pattern: "integration_test"
+        - additional_params: "-d iPhone"
+
+  test_android:
+    before_run:
+    - _prepare_gradle_wrapper
+    - _generate_env
+    - _launch_android
+    steps:
+    - flutter-test@1:
+        inputs:
+        - project_location: "$BITRISE_SOURCE_DIR"
+        - tests_path_pattern: "integration_test"
+        - additional_params: "-d emulator"
+
+  _launch_android:
+    steps:
+    - avd-manager@1:
+        inputs:
+        - api_level: '30'
+    - wait-for-android-emulator@1: {}
+
+  _generate_env:
+    steps:
+    - script:
+        title: Generate env files
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            ./generate_env.sh
