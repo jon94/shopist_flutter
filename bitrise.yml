@@ -6,30 +6,31 @@ project_type: flutter
 workflows:
   primary:
     before_run:
+    - _flutter_generate
     - test_ios
     - test_android
 
   build:
     before_run:
     - _generate_env
-    - _prepare_gradle_wrapper
+    - _flutter_generate
     steps: 
     - flutter-build@0.14.0:
         inputs:
         - project_location: "$BITRISE_SOURCE_DIR"
         - platform: both
-  
-  
-  _prepare_gradle_wrapper:
+
+  _flutter_generate:
     steps:
-    - script:
-        title: Get gradle wrapper
+    - script@1:
+        title: Run flutter build_runner
         inputs:
         - content: |-
             #!/usr/bin/env bash
             set -e
-            gradle wrapper
-        - working_dir: "$BITRISE_SOURCE_DIR/android"
+            flutter pub get
+            flutter pub run build_runner build
+        - working_dir: "$BITRISE_SOURCE_DIR"
   
   _launch_ios_simulator:
     steps:
@@ -56,7 +57,6 @@ workflows:
 
   test_android:
     before_run:
-    - _prepare_gradle_wrapper
     - _generate_env
     - _launch_android
     steps:
