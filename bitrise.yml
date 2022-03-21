@@ -8,6 +8,17 @@ workflows:
     before_run:
     - test_ios
     - test_android
+
+  build:
+    before_run:
+    - _generate_env
+    - _prepare_gradle_wrapper
+    steps: 
+    - flutter-build@0.14.0:
+        inputs:
+        - project_location: "$BITRISE_SOURCE_DIR"
+        - platform: both
+  
   
   _prepare_gradle_wrapper:
     steps:
@@ -45,6 +56,7 @@ workflows:
 
   test_android:
     before_run:
+    - _prepare_gradle_wrapper
     - _generate_env
     - _launch_android
     steps:
