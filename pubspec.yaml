@@ -10,8 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.2
-  datadog_flutter_plugin:
-    path: ../dd-sdk-flutter/packages/datadog_flutter_plugin
+  datadog_flutter_plugin: 1.0.0-alpha.1
   collection: ^1.15.0
   http: ^0.13.4
   flutter_dotenv: ^5.0.2
