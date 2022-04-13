@@ -5,6 +5,7 @@
 import 'dart:async';
 
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
+import 'package:datadog_tracking_http_client/datadog_tracking_http_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -21,9 +22,9 @@ Future<void> _initializeDatadog() async {
   final ddConfig = DdSdkConfiguration(
     clientToken: dotenv.get('DD_CLIENT_TOKEN'),
     env: dotenv.get('DD_ENV'),
+    site: DatadogSite.us1,
     trackingConsent: TrackingConsent.granted,
     firstPartyHosts: [firstPartyHost],
-    trackHttpClient: true,
     loggingConfiguration: LoggingConfiguration(
       printLogsToConsole: true,
     ),
@@ -31,7 +32,7 @@ Future<void> _initializeDatadog() async {
     rumConfiguration: RumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
     ),
-  );
+  )..enableHttpTracking();
 
   return await DatadogSdk.instance.initialize(ddConfig);
 }
