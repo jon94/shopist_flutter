@@ -10,6 +10,7 @@ import '../api/models.dart';
 import '../cart.dart';
 import '../common_widgets/card_hero.dart';
 import '../common_widgets/shopist_scaffold.dart';
+import '../main.dart';
 
 class ProductScreen extends StatefulWidget {
   final Product product;
@@ -31,6 +32,7 @@ class _ProductScreenState extends State<ProductScreen>
       cart.remove(widget.product);
     } else {
       cart.add(widget.product);
+      crashRandomly();
     }
     DatadogSdk.instance.rum?.addAttribute('hasPurchased', false);
   }

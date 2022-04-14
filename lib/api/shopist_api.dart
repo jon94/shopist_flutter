@@ -9,6 +9,7 @@ import 'dart:math';
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:http/http.dart' as http;
 
+import '../main.dart';
 import '../testing_components/scenario.dart';
 import '../testing_components/sleeps.dart';
 import 'models.dart';
@@ -54,6 +55,7 @@ class ShopistApi {
 
     var url = Uri.https('api.$shopistDomain', 'checkout.json', queryParameters);
     var response = await http.post(url, headers: headers, body: checkoutJson);
+    crashRandomly();
     if (response.isSuccess) {
       var jsonBody = json.decode(response.body) as Map<String, dynamic>;
       return PaymentResponse.fromJson(jsonBody);

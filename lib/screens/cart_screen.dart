@@ -13,11 +13,13 @@ import 'package:provider/provider.dart';
 import '../api/models.dart';
 import '../api/shopist_api.dart';
 import '../cart.dart';
+import '../main.dart';
 
 final currencyFormatter = NumberFormat.currency(symbol: '€');
 
 final _cartRandom = Random();
 void randomException() {
+  crashRandomly();
   if (_cartRandom.nextInt(40) == 0) {
     throw ShopistApiException();
   }
@@ -124,6 +126,8 @@ class _CartScreenState extends State<CartScreen>
   }
 
   Future<void> _performPurchase() async {
+    DatadogSdk.instance.rum
+        ?.addUserAction(RumUserActionType.tap, 'checkout tapped');
     if (cart?.items.isNotEmpty ?? false) {
       DatadogSdk.instance.rum?.addAttribute('hasPurchased', true);
       if (_pushTime != null) {

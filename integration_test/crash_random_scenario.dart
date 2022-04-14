@@ -1,0 +1,56 @@
+// Unless explicitly stated otherwise all files in this repository are licensed under the Apache License Version 2.0.
+// This product includes software developed at Datadog (https://www.datadoghq.com/).
+// Copyright 2019-Present Datadog, Inc.
+
+import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
+import 'package:datadog_tracking_http_client/datadog_tracking_http_client.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:shopist_flutter/main.dart' as app;
+
+import 'scenario_runner.dart';
+import 'test_scenarios.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  var scenario = scenarios.randomElement();
+  scenario.shouldCrash = true;
+
+  testWidgets("${scenario.user.name}'s Crashing Scenario", (tester) async {
+    WidgetsFlutterBinding.ensureInitialized();
+    await _initializeDatadog();
+    app.scenario = scenario;
+    app.main();
+    await tester.pumpAndSettle();
+
+    await runScenario(tester, scenario);
+  });
+}
+
+Future<void> _initializeDatadog() async {
+  await dotenv.load();
+
+  var firstPartyHost = 'shopist.io';
+
+  final ddConfig = DdSdkConfiguration(
+    clientToken: dotenv.get('DD_CLIENT_TOKEN'),
+    env: dotenv.get('DD_ENV'),
+    site: DatadogSite.us1,
+    trackingConsent: TrackingConsent.granted,
+    firstPartyHosts: [firstPartyHost],
+    loggingConfiguration: LoggingConfiguration(
+      printLogsToConsole: true,
+    ),
+    tracingConfiguration: TracingConfiguration(),
+    rumConfiguration: RumConfiguration(
+      applicationId: dotenv.get('DD_APPLICATION_ID'),
+    ),
+  )..enableHttpTracking();
+
+  DatadogSdk.instance.sdkVerbosity = Verbosity.verbose;
+
+  await DatadogSdk.instance.initialize(ddConfig);
+}
