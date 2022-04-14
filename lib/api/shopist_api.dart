@@ -71,8 +71,8 @@ class ShopistApi {
     await unblockedSleep(SleepDuration.short);
 
     if (scenario?.hasErrors ?? false) {
-      DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(
-          resourceKey, 'Shipping and taxes cannot be fetched from server');
+      DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(resourceKey,
+          'Shipping and taxes cannot be fetched from server', 'NetworkError');
     } else {
       DatadogSdk.instance.rum
           ?.stopResourceLoading(resourceKey, 200, RumResourceType.native);
@@ -89,7 +89,7 @@ class ShopistApi {
 
     if (scenario?.hasErrors ?? false) {
       DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(
-          resourceKey, 'Info cannot be updated via server');
+          resourceKey, 'Info cannot be updated via server', 'NetworkError');
     } else {
       DatadogSdk.instance.rum?.stopResourceLoading(resourceKey, 200,
           RumResourceType.native, _random.nextInt(3072) + 1024);
@@ -106,8 +106,8 @@ class ShopistApi {
     await unblockedSleep(SleepDuration.long);
 
     if (scenario?.hasErrors ?? false) {
-      DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(
-          resourceKey, 'Custom font cannot be fetched from server');
+      DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(resourceKey,
+          'Custom font cannot be fetched from server', 'NetworkError');
     } else {
       DatadogSdk.instance.rum?.stopResourceLoading(resourceKey, 200,
           RumResourceType.font, (_random.nextInt(128) + 128) * 1000);
