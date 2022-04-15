@@ -57,7 +57,7 @@ workflows:
         - content: |-
             #!/usr/bin/env bash
             set -e
-            flutter test integration_test/shopist_scenario_test -d iPhone
+            flutter test integration_test/shopist_scenario_test.dart -d iPhone
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   test_android:
@@ -72,7 +72,7 @@ workflows:
         - content: |-
             #!/usr/bin/env bash
             set -e
-            flutter test integration_test/shopist_scenario_test -d emulator
+            flutter test integration_test/shopist_scenario_test.dart -d emulator
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   crash_tests:
