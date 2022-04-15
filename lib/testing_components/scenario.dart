@@ -14,6 +14,7 @@ class Scenario {
   final User user;
   final bool hasErrors;
   final int targetPurchasesCount;
+  bool shouldCrash = false;
 
   Scenario({
     required this.appVersion,

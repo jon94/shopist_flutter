@@ -9,6 +9,7 @@ workflows:
     - _flutter_generate
     - test_ios
     - test_android
+    - crash_tests
 
   build:
     before_run:
@@ -56,7 +57,7 @@ workflows:
         - content: |-
             #!/usr/bin/env bash
             set -e
-            flutter test integration_test -d iPhone
+            flutter test integration_test/shopist_scenario_test -d iPhone
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   test_android:
@@ -71,7 +72,20 @@ workflows:
         - content: |-
             #!/usr/bin/env bash
             set -e
-            flutter test integration_test -d emulator
+            flutter test integration_test/shopist_scenario_test -d emulator
+        - working_dir: "$BITRISE_SOURCE_DIR"
+
+  crash_tests:
+    before_run:
+    - _generate_env
+    steps:
+    - script:
+        is_skippable: true
+        title: Crash Scenarios
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            dart crashes_scenario_runner.dart 10
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   _launch_android:

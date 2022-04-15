@@ -3,6 +3,7 @@
 // Copyright 2019-2022 Datadog, Inc.
 
 import 'dart:async';
+import 'dart:math';
 
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:datadog_tracking_http_client/datadog_tracking_http_client.dart';
@@ -10,10 +11,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
+import 'api/crash_simulator.dart';
 import 'shopist_app.dart';
 import 'testing_components/scenario.dart';
 
 Scenario? scenario;
+final _random = Random();
 
 Future<void> _initializeDatadog() async {
   await dotenv.load();
@@ -35,6 +38,13 @@ Future<void> _initializeDatadog() async {
   )..enableHttpTracking();
 
   return await DatadogSdk.instance.initialize(ddConfig);
+}
+
+void crashRandomly() {
+  final shouldCrash = scenario?.shouldCrash ?? false;
+  if (shouldCrash && _random.nextInt(3) == 0) {
+    Crasher().crash();
+  }
 }
 
 void main() async {
