@@ -8,25 +8,48 @@ import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopist_flutter/main.dart' as app;
 
 import 'scenario_runner.dart';
 import 'test_scenarios.dart';
 
-void main() {
+const didRunCrashScenarioKey = 'did_run_crash_scenario';
+
+void main() async {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   var scenario = scenarios.randomElement();
   scenario.shouldCrash = true;
 
+  tearDown(() async {
+    final perfs = await SharedPreferences.getInstance();
+
+    // If we finish the scenario, reset the crash bool.
+    await perfs.setBool(didRunCrashScenarioKey, false);
+  });
+
   testWidgets("${scenario.user.name}'s Crashing Scenario", (tester) async {
     WidgetsFlutterBinding.ensureInitialized();
-    await _initializeDatadog();
-    app.scenario = scenario;
-    app.main();
-    await tester.pumpAndSettle();
 
-    await runScenario(tester, scenario);
+    final perfs = await SharedPreferences.getInstance();
+    final hasCrashed = perfs.getBool(didRunCrashScenarioKey) ?? false;
+
+    if (hasCrashed) {
+      app.main();
+      final startWait = DateTime.now();
+      while (DateTime.now().difference(startWait).inSeconds < 30) {
+        await tester.pumpAndSettle();
+      }
+    } else {
+      await _initializeDatadog();
+      app.scenario = scenario;
+      app.main();
+      await perfs.setBool(didRunCrashScenarioKey, true);
+      await tester.pumpAndSettle();
+
+      await runScenario(tester, scenario);
+    }
   });
 }
 
@@ -39,7 +62,10 @@ Future<void> _initializeDatadog() async {
     clientToken: dotenv.get('DD_CLIENT_TOKEN'),
     env: dotenv.get('DD_ENV'),
     site: DatadogSite.us1,
+    batchSize: BatchSize.small,
+    uploadFrequency: UploadFrequency.frequent,
     trackingConsent: TrackingConsent.granted,
+    nativeCrashReportEnabled: true,
     firstPartyHosts: [firstPartyHost],
     loggingConfiguration: LoggingConfiguration(
       printLogsToConsole: true,

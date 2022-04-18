@@ -28,6 +28,9 @@ Future<void> _initializeDatadog() async {
     site: DatadogSite.us1,
     trackingConsent: TrackingConsent.granted,
     firstPartyHosts: [firstPartyHost],
+    batchSize: BatchSize.small,
+    uploadFrequency: UploadFrequency.frequent,
+    nativeCrashReportEnabled: true,
     loggingConfiguration: LoggingConfiguration(
       printLogsToConsole: true,
     ),
@@ -42,7 +45,7 @@ Future<void> _initializeDatadog() async {
 
 void crashRandomly() {
   final shouldCrash = scenario?.shouldCrash ?? false;
-  if (shouldCrash && _random.nextInt(3) == 0) {
+  if (shouldCrash && _random.nextInt(2) == 0) {
     Crasher().crash();
   }
 }

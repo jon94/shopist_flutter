@@ -45,6 +45,9 @@ Future<void> _initializeDatadog() async {
     env: dotenv.get('DD_ENV'),
     site: DatadogSite.us1,
     trackingConsent: TrackingConsent.granted,
+    batchSize: BatchSize.small,
+    uploadFrequency: UploadFrequency.frequent,
+    nativeCrashReportEnabled: true,
     firstPartyHosts: [firstPartyHost],
     loggingConfiguration: LoggingConfiguration(
       printLogsToConsole: true,
