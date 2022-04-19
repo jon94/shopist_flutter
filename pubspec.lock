@@ -179,16 +179,16 @@ packages:
   datadog_flutter_plugin:
     dependency: "direct main"
     description:
-      name: datadog_flutter_plugin
-      url: "https://pub.dartlang.org"
-    source: hosted
+      path: "../dd-sdk-flutter/packages/datadog_flutter_plugin"
+      relative: true
+    source: path
     version: "1.0.0-alpha.2"
   datadog_tracking_http_client:
     dependency: "direct main"
     description:
-      name: datadog_tracking_http_client
-      url: "https://pub.dartlang.org"
-    source: hosted
+      path: "../dd-sdk-flutter/packages/datadog_tracking_http_client"
+      relative: true
+    source: path
     version: "1.0.0-alpha.1"
   dotenv:
     dependency: "direct main"

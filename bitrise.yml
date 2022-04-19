@@ -6,6 +6,7 @@ project_type: flutter
 workflows:
   primary:
     before_run:
+    - _clone_dependencies
     - _flutter_generate
     - test_ios
     - test_android
@@ -32,6 +33,14 @@ workflows:
             flutter pub get
             flutter pub run build_runner build
         - working_dir: "$BITRISE_SOURCE_DIR"
+  
+  _clone_dependencies:
+    steps:
+    - git-clone@6:
+        inputs:
+        - repository_url: git@github.com:DataDog/dd-sdk-flutter.git
+        - branch: develop
+        - clone_into_dir: "$BITRISE_SOURCE_DIR/../dd-sdk-flutter"
   
   _launch_ios_simulator:
     steps:
