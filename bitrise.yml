@@ -59,12 +59,11 @@ workflows:
     - _generate_env
     steps:
     - script:
-        is_skippable: true
         title: Crash Scenarios
         inputs:
         - content: |-
             #!/usr/bin/env bash
-            dart cenario_runner.dart 10
+            dart scenario_runner.dart 10
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   _launch_android:
