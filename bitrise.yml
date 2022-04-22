@@ -6,6 +6,8 @@ project_type: flutter
 workflows:
   primary:
     before_run:
+    - _launch_android
+    - _launch_ios_simulator
     - _clone_dependencies
     - _flutter_generate
     - test_scenarios
@@ -55,8 +57,6 @@ workflows:
   test_scenarios:
     before_run:
     - _generate_env
-    - _launch_ios_simulator
-    - _launch_android
     steps:
     - script:
         is_skippable: true
