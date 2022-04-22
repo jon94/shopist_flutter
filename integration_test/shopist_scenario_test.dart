@@ -21,18 +21,19 @@ void main() {
     await DatadogSdk.instance.flushAndDeinitialize();
   });
 
-  for (var scenario in scenarios) {
-    testWidgets("${scenario.user.name}'s Scenario", (tester) async {
-      WidgetsFlutterBinding.ensureInitialized();
+  const scenarioNumber = int.fromEnvironment('scenarioNumber');
+  var scenario = scenarios[scenarioNumber];
 
-      await _initializeDatadog();
-      app.scenario = scenario;
-      app.main();
-      await tester.pumpAndSettle();
+  testWidgets("${scenario.user.name}'s Scenario", (tester) async {
+    WidgetsFlutterBinding.ensureInitialized();
 
-      await runScenario(tester, scenario);
-    });
-  }
+    await _initializeDatadog();
+    app.scenario = scenario;
+    app.main();
+    await tester.pumpAndSettle();
+
+    await runScenario(tester, scenario);
+  });
 }
 
 Future<void> _initializeDatadog() async {

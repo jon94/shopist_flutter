@@ -8,9 +8,7 @@ workflows:
     before_run:
     - _clone_dependencies
     - _flutter_generate
-    - test_ios
-    - test_android
-    - crash_tests
+    - test_scenarios
 
   build:
     before_run:
@@ -54,39 +52,11 @@ workflows:
             # Sleep while the simulator warms a bit
             sleep 5
 
-  test_ios:
+  test_scenarios:
     before_run:
     - _generate_env
     - _launch_ios_simulator
-    steps:
-    - script:
-        is_skippable: true
-        title: iOS Scenarios
-        inputs: 
-        - content: |-
-            #!/usr/bin/env bash
-            set -e
-            flutter test integration_test/shopist_scenario_test.dart -d iPhone
-        - working_dir: "$BITRISE_SOURCE_DIR"
-
-  test_android:
-    before_run:
-    - _generate_env
     - _launch_android
-    steps:
-    - script:
-        is_skippable: true
-        title: Android Scenarios
-        inputs: 
-        - content: |-
-            #!/usr/bin/env bash
-            set -e
-            flutter test integration_test/shopist_scenario_test.dart -d emulator
-        - working_dir: "$BITRISE_SOURCE_DIR"
-
-  crash_tests:
-    before_run:
-    - _generate_env
     steps:
     - script:
         is_skippable: true
@@ -94,7 +64,7 @@ workflows:
         inputs:
         - content: |-
             #!/usr/bin/env bash
-            dart crashes_scenario_runner.dart 10
+            dart cenario_runner.dart 10
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   _launch_android:
