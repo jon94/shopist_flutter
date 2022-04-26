@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void _performHeavyCalculations() {
     // ignore: avoid_print
     print('❌ Blocking main thread at ${DateTime.now()}');
-    blockedSleep(SleepDuration.reallyLong);
+    blockedSleep(SleepDuration.medium);
     // ignore: avoid_print
     print('✅ Unblocking main thread!');
   }

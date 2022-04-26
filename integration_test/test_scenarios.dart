@@ -23,17 +23,17 @@ final scenarios = [
     hasErrors: true,
     targetPurchasesCount: _scenarioRandom.nextInt(2) + 4,
   ),
-  Scenario(
-    user: User(
-      id: const Uuid().toString(),
-      name: 'Jane Doe',
-      email: 'jane@doe.com',
-      ipAddress: Country.unitedStates.ipAddress,
-    ),
-    appVersion: '1.0',
-    hasErrors: true,
-    targetPurchasesCount: 2,
-  ),
+  // Scenario(
+  //   user: User(
+  //     id: const Uuid().toString(),
+  //     name: 'Jane Doe',
+  //     email: 'jane@doe.com',
+  //     ipAddress: Country.unitedStates.ipAddress,
+  //   ),
+  //   appVersion: '1.0',
+  //   hasErrors: true,
+  //   targetPurchasesCount: 2,
+  // ),
   Scenario(
     user: User(
       id: const Uuid().toString(),
@@ -78,17 +78,17 @@ final scenarios = [
     hasErrors: false,
     targetPurchasesCount: 1,
   ),
-  Scenario(
-    user: User(
-      id: const Uuid().toString(),
-      name: 'Till Lindemann',
-      email: 'till@lindemann.com',
-      ipAddress: Country.germany.ipAddress,
-    ),
-    appVersion: '1.0',
-    hasErrors: true,
-    targetPurchasesCount: 3,
-  ),
+  // Scenario(
+  //   user: User(
+  //     id: const Uuid().toString(),
+  //     name: 'Till Lindemann',
+  //     email: 'till@lindemann.com',
+  //     ipAddress: Country.germany.ipAddress,
+  //   ),
+  //   appVersion: '1.0',
+  //   hasErrors: true,
+  //   targetPurchasesCount: 3,
+  // ),
   Scenario(
     user: User(
       id: const Uuid().toString(),

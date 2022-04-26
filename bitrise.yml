@@ -63,7 +63,7 @@ workflows:
         inputs:
         - content: |-
             #!/usr/bin/env bash
-            dart scenario_runner.dart 10
+            dart scenario_runner.dart 5
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   _launch_android:

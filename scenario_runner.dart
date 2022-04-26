@@ -13,7 +13,7 @@ import 'dart:io';
 import 'dart:math';
 
 // Number of scenarios in test_scenarios.dart
-const numScenarios = 16;
+const numScenarios = 14;
 
 void main(List<String> args) async {
   final random = Random();

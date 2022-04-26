@@ -38,7 +38,7 @@ void main() async {
     if (hasCrashed) {
       app.main();
       final startWait = DateTime.now();
-      while (DateTime.now().difference(startWait).inSeconds < 30) {
+      while (DateTime.now().difference(startWait).inSeconds < 10) {
         await tester.pumpAndSettle();
       }
     } else {
