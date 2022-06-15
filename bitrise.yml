@@ -6,6 +6,7 @@ project_type: flutter
 workflows:
   primary:
     before_run:
+    - build
     - _launch_android
     - _launch_ios_simulator
     - _clone_dependencies
@@ -16,7 +17,18 @@ workflows:
     before_run:
     - _generate_env
     - _flutter_generate
-    steps: 
+    steps:
+    - script@1:
+        title: Update cocoapods 
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            flutter precache --ios
+            cd ios
+            pod update
+        - working_dir: "$BITRISE_SOURCE_DIR"
+
     - flutter-build@0.14.0:
         inputs:
         - project_location: "$BITRISE_SOURCE_DIR"

@@ -38,10 +38,8 @@ Future<void> _initializeDatadog() async {
     rumConfiguration: RumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
     ),
-  )
-    ..additionalConfig[DatadogConfigKey.serviceName] =
-        'com.example.shopistFlutter'
-    ..enableHttpTracking();
+    serviceName: 'com.example.shopistFlutter',
+  )..enableHttpTracking();
 
   return await DatadogSdk.instance.initialize(ddConfig);
 }
