@@ -89,27 +89,14 @@ class Cart extends ChangeNotifier {
 
     await api.fakeFetchingShippingAndTax();
 
-    var tracer = DatadogSdk.instance.traces;
-    final mainSpan = tracer?.startSpan('Cart computation');
-    mainSpan?.setActive();
-
-    final orderValueSpan = tracer?.startSpan('Order value computation');
-    orderValueSpan?.setActive();
-
     final orderValue =
         _cartItems.map((e) => e.totalPrice).reduce((a, b) => a + b);
-    orderValueSpan?.setTag('cart.orderValue', orderValue);
     await unblockedSleep(SleepDuration.short);
-    orderValueSpan?.finish();
 
-    final taxAndShippingSpan =
-        tracer?.startSpan('Tax and shipping computation');
     final tax = taxPercent * orderValue;
     final totalProductCount =
         _cartItems.map((e) => e.count).reduce((a, b) => a + b);
     final shipping = totalProductCount * shippingPerItem;
-    taxAndShippingSpan?.setTag('cart.tax', tax);
-    taxAndShippingSpan?.setTag('cart.shipping', shipping);
     DatadogSdk.instance.rum?.addErrorInfo(
       'Tax&shipping cost cannot be calculated, default cost is used',
       RumErrorSource.source,
@@ -119,11 +106,8 @@ class Cart extends ChangeNotifier {
       },
     );
     await unblockedSleep(SleepDuration.long);
-    taxAndShippingSpan?.finish();
 
     final orderTotal = orderValue + tax + shipping;
-    mainSpan?.setTag('cart.total', orderValue);
-    mainSpan?.finish();
 
     return ChargeBreakdown(
       orderValue: orderValue,

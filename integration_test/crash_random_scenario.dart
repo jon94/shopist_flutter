@@ -70,7 +70,6 @@ Future<void> _initializeDatadog() async {
     loggingConfiguration: LoggingConfiguration(
       printLogsToConsole: true,
     ),
-    tracingConfiguration: TracingConfiguration(),
     rumConfiguration: RumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
     ),
