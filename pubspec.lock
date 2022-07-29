@@ -182,7 +182,7 @@ packages:
       path: "../dd-sdk-flutter/packages/datadog_flutter_plugin"
       relative: true
     source: path
-    version: "1.0.0-beta.3"
+    version: "1.0.0-beta.4"
   datadog_tracking_http_client:
     dependency: "direct main"
     description:

@@ -9,13 +9,19 @@ workflows:
     - build
     - _launch_android
     - _launch_ios_simulator
-    - _clone_dependencies
-    - _flutter_generate
     - test_scenarios
+
+  staging_run:
+    before_run:
+    - build
+    - _launch_android
+    - _launch_ios_simulator
+    - one_crash_scenario
 
   build:
     before_run:
     - _generate_env
+    - _clone_dependencies
     - _flutter_generate
     steps:
     - script@1:
@@ -78,6 +84,16 @@ workflows:
             dart scenario_runner.dart 5
         - working_dir: "$BITRISE_SOURCE_DIR"
 
+  one_crash_scenario:
+    steps:
+    - script:
+        title: Crash Scenarios
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            dart scenario_runner.dart --crash-scenarios-only 1
+        - working_dir: "$BITRISE_SOURCE_DIR"
+
   _launch_android:
     steps:
     - avd-manager@1:
@@ -93,4 +109,4 @@ workflows:
         - content: |-
             #!/usr/bin/env bash
             set -e
-            ./generate_env.sh
+            ./generate_env.sh $ENV_ARGS

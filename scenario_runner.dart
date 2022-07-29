@@ -15,35 +15,87 @@ import 'dart:math';
 // Number of scenarios in test_scenarios.dart
 const numScenarios = 14;
 
+final random = Random();
+
+Future<void> runScenario(int scenarioNumber, List<String> deviceIds) async {
+  // Randomize platform
+  final device = deviceIds[random.nextInt(deviceIds.length)];
+
+  print('Starting scenario $scenarioNumber/$numScenarios on $device');
+  final process = await Process.start('flutter', [
+    'drive',
+    '-d',
+    device,
+    '--driver',
+    'test_driver/main_test.dart',
+    '--target',
+    'integration_test/shopist_scenario_test.dart',
+    '--keep-app-running',
+    '--dart-define=scenarioNumber=$scenarioNumber',
+  ]);
+  unawaited(process.stdout.transform(utf8.decoder).forEach(print));
+  await process.exitCode;
+}
+
+Future<void> runCrashScenario(String device) async {
+  final process = await Process.start('flutter', [
+    'drive',
+    '-d',
+    device,
+    '--driver',
+    'test_driver/main_test.dart',
+    '--target',
+    'integration_test/crash_random_scenario.dart',
+    '--keep-app-running'
+  ]);
+  unawaited(process.stdout.transform(utf8.decoder).forEach(print));
+  var exitCode = await process.exitCode;
+  print('Finished scenario with exit code $exitCode');
+  if (exitCode > 0) {
+    print('Restarting app to send crash...');
+    final process = await Process.start('flutter', [
+      'drive',
+      '-d',
+      device,
+      '--no-build',
+      '--driver',
+      'test_driver/main_test.dart',
+      '--target',
+      'integration_test/crash_random_scenario.dart',
+    ]);
+    unawaited(process.stdout.transform(utf8.decoder).forEach(print));
+    await process.exitCode;
+  }
+  print('Done.');
+}
+
 void main(List<String> args) async {
-  final random = Random();
   final deviceIds = ['iPhone', 'emulator'];
   var numCrashRuns = 5;
+
+  var crashScenariosOnly = false;
+  for (var arg in args) {
+    if (arg == '--crash-scenarios-only') {
+      crashScenariosOnly = true;
+      numCrashRuns = 1;
+      continue;
+    }
+    final crashRunParam = int.tryParse(arg);
+    if (crashRunParam != null) {
+      numCrashRuns = crashRunParam;
+    }
+  }
 
   if (args.isNotEmpty) {
     numCrashRuns = int.tryParse(args[0]) ?? numCrashRuns;
   }
 
-  // Run all of the normal runs first, run through all scenarios
-  // but randomize the platform for each one
-  for (int i = 0; i < numScenarios; ++i) {
-    // Randomize platform
-    final device = deviceIds[random.nextInt(deviceIds.length)];
-
-    print('Starting scenario $i/$numScenarios on $device');
-    final process = await Process.start('flutter', [
-      'drive',
-      '-d',
-      device,
-      '--driver',
-      'test_driver/main_test.dart',
-      '--target',
-      'integration_test/shopist_scenario_test.dart',
-      '--keep-app-running',
-      '--dart-define=scenarioNumber=$i',
-    ]);
-    unawaited(process.stdout.transform(utf8.decoder).forEach(print));
-    await process.exitCode;
+  if (!crashScenariosOnly) {
+    // Run all of the normal runs first, run through all scenarios
+    // but randomize the platform for each one
+    for (int i = 0; i < numScenarios; ++i) {
+      await runScenario(i, deviceIds);
+    }
   }
 
   for (int i = 0; i < numCrashRuns; ++i) {
@@ -51,34 +103,6 @@ void main(List<String> args) async {
     final device = deviceIds[random.nextInt(deviceIds.length)];
 
     print('Starting crash scenario $i/$numCrashRuns on $device');
-    final process = await Process.start('flutter', [
-      'drive',
-      '-d',
-      device,
-      '--driver',
-      'test_driver/main_test.dart',
-      '--target',
-      'integration_test/crash_random_scenario.dart',
-      '--keep-app-running'
-    ]);
-    unawaited(process.stdout.transform(utf8.decoder).forEach(print));
-    var exitCode = await process.exitCode;
-    print('Finished scenario $i with exit code $exitCode');
-    if (exitCode > 0) {
-      print('Restarting app to send crash...');
-      final process = await Process.start('flutter', [
-        'drive',
-        '-d',
-        device,
-        '--no-build',
-        '--driver',
-        'test_driver/main_test.dart',
-        '--target',
-        'integration_test/crash_random_scenario.dart',
-      ]);
-      unawaited(process.stdout.transform(utf8.decoder).forEach(print));
-      await process.exitCode;
-    }
-    print('Done.');
+    await runCrashScenario(device);
   }
 }
