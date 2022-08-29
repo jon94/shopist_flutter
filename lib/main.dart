@@ -36,6 +36,7 @@ Future<void> _initializeDatadog() async {
     ),
     rumConfiguration: RumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
+      tracingSamplingRate: 100.0,
     ),
     serviceName: 'com.example.shopistFlutter',
   )..enableHttpTracking();
