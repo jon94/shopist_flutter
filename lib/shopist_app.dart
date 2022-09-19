@@ -42,13 +42,16 @@ class _ShopistAppState extends State<ShopistApp> {
           Provider.value(value: api),
           ChangeNotifierProvider(create: (_) => Cart())
         ],
-        child: MaterialApp(
-          title: 'Shopist',
-          theme: ThemeData(primarySwatch: Colors.deepPurple),
-          navigatorObservers: [
-            navigationObserver,
-          ],
-          home: const HomeScreen(),
+        child: RumUserActionDetector(
+          rum: DatadogSdk.instance.rum,
+          child: MaterialApp(
+            title: 'Shopist',
+            theme: ThemeData(primarySwatch: Colors.deepPurple),
+            navigatorObservers: [
+              navigationObserver,
+            ],
+            home: const HomeScreen(),
+          ),
         ),
       ),
     );

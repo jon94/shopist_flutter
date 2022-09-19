@@ -3,7 +3,6 @@
 // Copyright 2019-2022 Datadog, Inc.
 
 import 'package:badges/badges.dart';
-import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -21,8 +20,6 @@ class ShopistScaffold extends StatelessWidget {
   void _onCartTapped(BuildContext context) {
     crashRandomly();
 
-    DatadogSdk.instance.rum
-        ?.addUserAction(RumUserActionType.tap, 'cart tapped');
     showGeneralDialog(
       context: context,
       barrierDismissible: true,

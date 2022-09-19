@@ -126,8 +126,6 @@ class _CartScreenState extends State<CartScreen>
   }
 
   Future<void> _performPurchase() async {
-    DatadogSdk.instance.rum
-        ?.addUserAction(RumUserActionType.tap, 'checkout tapped');
     if (cart?.items.isNotEmpty ?? false) {
       DatadogSdk.instance.rum?.addAttribute('hasPurchased', true);
       if (_pushTime != null) {
