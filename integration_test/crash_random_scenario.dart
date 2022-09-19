@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopist_flutter/main.dart' as app;
+import 'package:shopist_flutter/testing_components/scenario.dart';
 
 import 'scenario_runner.dart';
 import 'test_scenarios.dart';
@@ -42,7 +43,7 @@ void main() async {
         await tester.pumpAndSettle();
       }
     } else {
-      await _initializeDatadog();
+      await _initializeDatadog(scenario);
       app.scenario = scenario;
       app.main();
       await perfs.setBool(didRunCrashScenarioKey, true);
@@ -53,7 +54,7 @@ void main() async {
   });
 }
 
-Future<void> _initializeDatadog() async {
+Future<void> _initializeDatadog(Scenario scenario) async {
   await dotenv.load();
 
   var firstPartyHost = 'shopist.io';
@@ -67,6 +68,7 @@ Future<void> _initializeDatadog() async {
     trackingConsent: TrackingConsent.granted,
     nativeCrashReportEnabled: true,
     firstPartyHosts: [firstPartyHost],
+    version: scenario.appVersion,
     loggingConfiguration: LoggingConfiguration(
       printLogsToConsole: true,
     ),

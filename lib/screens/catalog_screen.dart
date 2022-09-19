@@ -93,68 +93,71 @@ class ProductCard extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: AspectRatio(
         aspectRatio: 4 / 3,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              boxShadow: [
-                BoxShadow(
-                  offset: const Offset(0, 1),
-                  blurRadius: 5,
-                  color: Colors.grey.withOpacity(0.3),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Container(color: theme.splashColor),
-                      ),
-                      Positioned.fill(
-                        child: CardHero(
-                          heroTag: product.cover,
-                          imageUrl: product.cover,
+        child: RumUserActionAnnotation(
+          description: product.name,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    offset: const Offset(0, 1),
+                    blurRadius: 5,
+                    color: Colors.grey.withOpacity(0.3),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: Container(color: theme.splashColor),
                         ),
-                      ),
-                      Container(
-                        alignment: Alignment.topRight,
-                        padding: const EdgeInsets.all(8),
-                        color: Colors.black.withAlpha(30),
-                        child: Text(
-                          product.isInStock ? 'IN STOCK' : 'SOLD OUT',
-                          style: theme.textTheme.caption?.copyWith(
-                            color:
-                                product.isInStock ? Colors.white : Colors.red,
+                        Positioned.fill(
+                          child: CardHero(
+                            heroTag: product.cover,
+                            imageUrl: product.cover,
                           ),
                         ),
-                      )
-                    ],
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    alignment: Alignment.topLeft,
-                    padding: const EdgeInsets.all(12),
-                    color: Colors.white,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          product.name,
-                          style: theme.textTheme.headline6,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(product.formattedPrice),
+                        Container(
+                          alignment: Alignment.topRight,
+                          padding: const EdgeInsets.all(8),
+                          color: Colors.black.withAlpha(30),
+                          child: Text(
+                            product.isInStock ? 'IN STOCK' : 'SOLD OUT',
+                            style: theme.textTheme.caption?.copyWith(
+                              color:
+                                  product.isInStock ? Colors.white : Colors.red,
+                            ),
+                          ),
+                        )
                       ],
                     ),
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: Container(
+                      alignment: Alignment.topLeft,
+                      padding: const EdgeInsets.all(12),
+                      color: Colors.white,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            product.name,
+                            style: theme.textTheme.headline6,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(product.formattedPrice),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -9,6 +9,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shopist_flutter/main.dart' as app;
+import 'package:shopist_flutter/testing_components/scenario.dart';
 
 import 'scenario_runner.dart';
 import 'test_scenarios.dart';
@@ -27,7 +28,7 @@ void main() {
   testWidgets("${scenario.user.name}'s Scenario", (tester) async {
     WidgetsFlutterBinding.ensureInitialized();
 
-    await _initializeDatadog();
+    await _initializeDatadog(scenario);
     app.scenario = scenario;
     app.main();
     await tester.pumpAndSettle();
@@ -36,7 +37,7 @@ void main() {
   });
 }
 
-Future<void> _initializeDatadog() async {
+Future<void> _initializeDatadog(Scenario scenario) async {
   await dotenv.load();
 
   var firstPartyHost = 'shopist.io';
@@ -45,6 +46,7 @@ Future<void> _initializeDatadog() async {
     clientToken: dotenv.get('DD_CLIENT_TOKEN'),
     env: dotenv.get('DD_ENV'),
     site: DatadogSite.us1,
+    version: scenario.appVersion,
     trackingConsent: TrackingConsent.granted,
     batchSize: BatchSize.small,
     uploadFrequency: UploadFrequency.frequent,

@@ -106,28 +106,31 @@ class CategoryTile extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       child: AspectRatio(
         aspectRatio: 4 / 3,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Container(color: theme.splashColor),
-              ),
-              Positioned.fill(
-                child: FadeInImage.memoryNetwork(
-                  placeholder: kTransparentImage,
-                  image: category.cover,
-                  fit: BoxFit.cover,
+        child: RumUserActionAnnotation(
+          description: category.title,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Container(color: theme.splashColor),
                 ),
-              ),
-              Center(
-                child: Text(
-                  category.title,
-                  style:
-                      theme.textTheme.headline3?.copyWith(color: Colors.white),
+                Positioned.fill(
+                  child: FadeInImage.memoryNetwork(
+                    placeholder: kTransparentImage,
+                    image: category.cover,
+                    fit: BoxFit.cover,
+                  ),
                 ),
-              )
-            ],
+                Center(
+                  child: Text(
+                    category.title,
+                    style: theme.textTheme.headline3
+                        ?.copyWith(color: Colors.white),
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       ),
