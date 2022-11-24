@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!didLogCurrentScenario) {
       DatadogSdk.instance.logs?.debug(
           'Displaying `HomeScreen` for the first time',
-          {'current-scenario': scenario?.toJson()});
+          attributes: {'current-scenario': scenario?.toJson()});
       didLogCurrentScenario = true;
     }
   }
