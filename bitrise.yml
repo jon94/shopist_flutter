@@ -59,6 +59,16 @@ workflows:
         - repository_url: git@github.com:DataDog/dd-sdk-flutter.git
         - branch: develop
         - clone_into_dir: "$BITRISE_SOURCE_DIR/../dd-sdk-flutter"
+    - script:
+        title: Generate source files
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            pushd $BITRISE_SOURCE_DIR/../dd-sdk-flutter/packages/datadog_flutter_plugin
+            flutter pub get
+            flutter pub run build_runner build
+            popd
   
   _launch_ios_simulator:
     steps:
