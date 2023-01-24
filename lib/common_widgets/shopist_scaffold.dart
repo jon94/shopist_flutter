@@ -2,7 +2,7 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
-import 'package:badges/badges.dart';
+import 'package:badges/badges.dart' as badge;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -47,16 +47,16 @@ class ShopistScaffold extends StatelessWidget {
       appBar: AppBar(
         title: title,
         actions: [
-          Badge(
-            position: BadgePosition.topEnd(top: 0, end: 3),
+          badge.Badge(
+            position: badge.BadgePosition.topEnd(top: 0, end: 3),
             badgeColor: Colors.redAccent,
             showBadge: cart.items.isNotEmpty,
-            shape: BadgeShape.circle,
+            shape: badge.BadgeShape.circle,
             badgeContent: Text(
               cart.items.length > 9 ? '9+' : cart.items.length.toString(),
               style: const TextStyle(color: Colors.white),
             ),
-            animationType: BadgeAnimationType.scale,
+            animationType: badge.BadgeAnimationType.scale,
             child: IconButton(
               onPressed: () => _onCartTapped(context),
               icon: const Icon(Icons.shopping_cart),
