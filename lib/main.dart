@@ -3,6 +3,7 @@
 // Copyright 2019-2022 Datadog, Inc.
 
 import 'dart:async';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
@@ -22,6 +23,21 @@ Future<void> _initializeDatadog() async {
   await dotenv.load();
   var firstPartyHost = 'shopist.io';
 
+  DatadogSdk.instance.sdkVerbosity = Verbosity.verbose;
+
+  var endpoint = dotenv.maybeGet('DD_ENDPOINT');
+  String? logsEndpoint;
+  String? rumEndpoint;
+  if (endpoint != null) {
+    if (Platform.isIOS) {
+      logsEndpoint = '$endpoint/api/v2/logs';
+      rumEndpoint = '$endpoint/api/v2/rum';
+    } else {
+      logsEndpoint = endpoint;
+      rumEndpoint = endpoint;
+    }
+  }
+
   final ddConfig = DdSdkConfiguration(
     clientToken: dotenv.get('DD_CLIENT_TOKEN'),
     env: dotenv.get('DD_ENV'),
@@ -31,6 +47,7 @@ Future<void> _initializeDatadog() async {
     batchSize: BatchSize.small,
     uploadFrequency: UploadFrequency.frequent,
     nativeCrashReportEnabled: true,
+    customLogsEndpoint: logsEndpoint,
     loggingConfiguration: LoggingConfiguration(
       printLogsToConsole: true,
     ),
@@ -38,6 +55,8 @@ Future<void> _initializeDatadog() async {
       applicationId: dotenv.get('DD_APPLICATION_ID'),
       tracingSamplingRate: 100.0,
       longTaskThreshold: 0.3,
+      reportFlutterPerformance: true,
+      customEndpoint: rumEndpoint,
     ),
     serviceName: 'com.example.shopistFlutter',
   )..enableHttpTracking();
