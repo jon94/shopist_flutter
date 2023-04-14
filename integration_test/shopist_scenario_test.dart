@@ -58,6 +58,7 @@ Future<void> _initializeDatadog(Scenario scenario) async {
     rumConfiguration: RumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
       tracingSamplingRate: 100.0,
+      reportFlutterPerformance: true,
       longTaskThreshold: 0.3,
     ),
   )..enableHttpTracking();
