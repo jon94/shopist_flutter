@@ -53,6 +53,17 @@ workflows:
     before_run:
     - _setup
     - _launch_ios_simulator
+    steps:
+    - script@1:
+        title: Update cocoapods 
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            flutter precache --ios
+            cd ios
+            pod update
+        - working_dir: "$BITRISE_SOURCE_DIR"
     after_run:
     - build
     - test_scenarios
@@ -75,6 +86,17 @@ workflows:
     before_run:
     - _setup
     - _launch_ios_simulator
+    steps:
+    - script@1:
+        title: Update cocoapods 
+        inputs:
+        - content: |-
+            #!/usr/bin/env bash
+            set -e
+            flutter precache --ios
+            cd ios
+            pod update
+        - working_dir: "$BITRISE_SOURCE_DIR"
     after_run:
     - build
     - one_crash_scenario
@@ -97,17 +119,6 @@ workflows:
     - _clone_dependencies
     - _flutter_generate
     steps:
-    - script@1:
-        title: Update cocoapods 
-        inputs:
-        - content: |-
-            #!/usr/bin/env bash
-            set -e
-            flutter precache --ios
-            cd ios
-            pod update
-        - working_dir: "$BITRISE_SOURCE_DIR"
-
     - flutter-build@0.14.0:
         inputs:
         - project_location: "$BITRISE_SOURCE_DIR"
