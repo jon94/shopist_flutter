@@ -12,6 +12,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:args/args.dart';
+
 // Number of scenarios in test_scenarios.dart
 const numScenarios = 14;
 
@@ -69,30 +71,40 @@ Future<void> runCrashScenario(String device) async {
   print('Done.');
 }
 
-void main(List<String> args) async {
-  final deviceIds = ['iPhone', 'emulator'];
+Future<int> main(List<String> args) async {
+  final argParser = ArgParser()
+    ..addOption('platform', abbr: 'p')
+    ..addFlag('crash-scenarios-only', defaultsTo: false);
+
+  ArgResults argResults;
+  try {
+    argResults = argParser.parse(args);
+  } on FormatException catch (e) {
+    print('❌ ${e.message}');
+    print(argParser.usage);
+    return 1;
+  }
+
   var numCrashRuns = 5;
 
-  var crashScenariosOnly = false;
-  for (var arg in args) {
-    if (arg == '--crash-scenarios-only') {
-      crashScenariosOnly = true;
-      numCrashRuns = 1;
-      continue;
-    }
-    final crashRunParam = int.tryParse(arg);
+  bool crashScenariosOnly = argResults['crash-scenarios-only'];
+  if (argResults.rest.isNotEmpty) {
+    final crashRunParam = int.tryParse(argResults.rest.first);
     if (crashRunParam != null) {
       numCrashRuns = crashRunParam;
     }
   }
 
-  if (args.isNotEmpty) {
-    numCrashRuns = int.tryParse(args[0]) ?? numCrashRuns;
+  var deviceIds = ['iPhone', 'emulator'];
+  if (argResults['platform'] != null) {
+    if ((argResults['platform'] as String).toLowerCase() == 'ios') {
+      deviceIds = ['iPhone'];
+    } else if ((argResults['platform'] as String).toLowerCase() == 'android') {
+      deviceIds = ['emulator'];
+    }
   }
 
   if (!crashScenariosOnly) {
-    // Run all of the normal runs first, run through all scenarios
-    // but randomize the platform for each one
     for (int i = 0; i < numScenarios; ++i) {
       await runScenario(i, deviceIds);
     }
@@ -105,4 +117,6 @@ void main(List<String> args) async {
     print('Starting crash scenario $i/$numCrashRuns on $device');
     await runCrashScenario(device);
   }
+
+  return 0;
 }

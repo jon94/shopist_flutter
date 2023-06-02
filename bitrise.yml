@@ -2,22 +2,95 @@
 format_version: '8'
 default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
 project_type: flutter
+pipelines:
+  primary:
+    stages:
+    - test_scenarios: {}
+  staging_run:
+    stages:
+    - crash_scenario: {}
+
+stages:
+  test_scenarios:
+    workflows:
+    - ios_test_scenarios: {}
+    - android_test_scenarios: {}
+  crash_scenario:
+    workflows:
+    - ios_crash_scenario: {}
+    - android_crash_scenario: {}
 
 workflows:
-  primary:
+  _setup:
+    steps:
+    - activate-ssh-key@4: {}
+    - git-clone@6: {}
+    - flutter-installer@0: {}
+    - cache-pull@2: {}
+    after_run:
+    - _clone_dependencies
+
+  _finish:
+    steps:
+    - slack@3:
+        is_always_run: true
+        run_if: ".IsBuildFailed"
+        inputs:
+        - channel: "#dd-sdk-flutter"
+        - icon_url: https://avatars.githubusercontent.com/t/3555052?s=128&v=4
+        - color: "#ff0000"
+        - webhook_url_on_error: "$SLACK_INCOMING_WEBHOOK_MOBILE_CI"
+        - channel_on_error: "#dd-sdk-flutter"
+        - text_on_error: Failed to run "${BITRISE_TRIGGERED_WORKFLOW_ID}"
+        - icon_url_on_error: https://avatars.githubusercontent.com/t/3555052?s=128&v=4
+        - webhook_url: "$SLACK_WEBHOOK_URL"
+    - cache-push@2: {}
+    - deploy-to-bitrise-io@2: {}
+
+  ios_test_scenarios:
+    envs:
+    - PLATFORM: 'ios'
     before_run:
-    - build
-    - _launch_android
+    - _setup
     - _launch_ios_simulator
+    after_run:
+    - build
     - test_scenarios
+    - _finish
 
-  staging_run:
+  android_test_scenarios:
+    envs:
+    - PLATFORM: 'android'
     before_run:
-    - build
-    - _launch_android
+    - _setup
     - _launch_ios_simulator
-    - one_crash_scenario
+    after_run:
+    - build
+    - test_scenarios
+    - _finish
 
+  ios_crash_scenario:
+    envs:
+    - PLATFORM: 'ios'
+    before_run:
+    - _setup
+    - _launch_ios_simulator
+    after_run:
+    - build
+    - one_crash_scenario
+    - _finish
+
+  android_crash_scenario:
+    envs:
+    - PLATFORM: 'ios'
+    before_run:
+    - _setup
+    - _launch_ios_simulator
+    after_run:
+    - build
+    - one_crash_scenario
+    - _finish
+  
   build:
     before_run:
     - _generate_env
@@ -91,7 +164,7 @@ workflows:
         inputs:
         - content: |-
             #!/usr/bin/env bash
-            dart scenario_runner.dart 5
+            dart scenario_runner.dart --platform $PLATFORM 5 
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   one_crash_scenario:
@@ -101,7 +174,7 @@ workflows:
         inputs:
         - content: |-
             #!/usr/bin/env bash
-            dart scenario_runner.dart --crash-scenarios-only 1
+            dart scenario_runner.dart --crash-scenarios-only --platform $PLATFORM 1 
         - working_dir: "$BITRISE_SOURCE_DIR"
 
   _launch_android:
