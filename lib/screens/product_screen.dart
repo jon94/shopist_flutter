@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
+import '../api/shopist_api.dart';
 import '../cart.dart';
 import '../common_widgets/card_hero.dart';
 import '../common_widgets/shopist_scaffold.dart';
@@ -26,6 +27,15 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen>
     with RouteAware, DatadogRouteAwareMixin {
+  @override
+  void didPush() {
+    super.didPush();
+
+    final api = Provider.of<ShopistApi>(context, listen: false);
+    DatadogSdk.instance.rum?.addFeatureFlagEvaluation(
+        'add_to_cart_button', api.featureFlagEvaluation);
+  }
+
   void _addToCart() {
     final cart = Provider.of<Cart>(context, listen: false);
     if (cart.hasProduct(widget.product)) {
@@ -61,11 +71,11 @@ class _ProductScreenState extends State<ProductScreen>
                 children: [
                   Text(
                     widget.product.name,
-                    style: theme.textTheme.headline5,
+                    style: theme.textTheme.headlineSmall,
                   ),
                   Text(
                     widget.product.formattedPrice,
-                    style: theme.textTheme.headline5,
+                    style: theme.textTheme.headlineSmall,
                   )
                 ],
               ),
