@@ -60,10 +60,10 @@ SPEC CHECKSUMS:
   DatadogSDKCrashReporting: 0a2afb7b22765f5188e3d3e48be1cd9b7c3368e5
   DictionaryCoder: 5f84fff69f54cb806071538430bdafe04a89d658
   Flutter: f04841e97a9d0b0a8025694d0796dd46242b2854
-  integration_test: a1e7d09bd98eca2fc37aefd79d4f41ad37bdbbe5
+  integration_test: 13825b8a9334a850581300559b8839134b124670
   PLCrashReporter: 7a9dff14a23ba5d2e28c6160f0bb6fada5e71a8d
   shared_preferences_foundation: 297b3ebca31b34ec92be11acd7fb0ba932c822ca
 
 PODFILE CHECKSUM: c53fdde8642f86b334dabc53465b6b275821e471
 
-COCOAPODS: 1.11.3
+COCOAPODS: 1.12.0

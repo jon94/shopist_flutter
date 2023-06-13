@@ -20,7 +20,12 @@ class ShopistApi {
   final String shopistDomain;
   final Scenario? scenario;
 
-  ShopistApi(this.shopistDomain, this.scenario);
+  late final String featureFlagEvaluation;
+
+  ShopistApi(this.shopistDomain, this.scenario) {
+    final featureVariants = ['control', 'version_a', 'version_b'];
+    featureFlagEvaluation = featureVariants[_random.nextInt(3)];
+  }
 
   Future<List<Category>> getCategories() async {
     var url = Uri.https(shopistDomain, 'categories.json');
