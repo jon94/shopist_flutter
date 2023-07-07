@@ -25,6 +25,7 @@ Future<void> runScenario(int scenarioNumber, List<String> deviceIds) async {
 
   print('Starting scenario $scenarioNumber/$numScenarios on $device');
   final process = await Process.start('flutter', [
+    '-v',
     'drive',
     '-d',
     device,
@@ -41,6 +42,7 @@ Future<void> runScenario(int scenarioNumber, List<String> deviceIds) async {
 
 Future<void> runCrashScenario(String device) async {
   final process = await Process.start('flutter', [
+    '-v',
     'drive',
     '-d',
     device,
@@ -56,6 +58,7 @@ Future<void> runCrashScenario(String device) async {
   if (exitCode > 0) {
     print('Restarting app to send crash...');
     final process = await Process.start('flutter', [
+      '-v',
       'drive',
       '-d',
       device,
