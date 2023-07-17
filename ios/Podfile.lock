@@ -1,44 +1,38 @@
 PODS:
   - datadog_flutter_plugin (0.0.1):
-    - DatadogSDK (~> 1)
-    - DatadogSDKCrashReporting (~> 1)
+    - DatadogSDK (= 1.19.0)
+    - DatadogSDKCrashReporting (= 1.19.0)
     - DictionaryCoder (= 1.0.8)
     - Flutter
-  - DatadogSDK (1.17.0)
-  - DatadogSDKCrashReporting (1.17.0):
-    - DatadogSDK (= 1.17.0)
+  - DatadogSDK (1.19.0)
+  - DatadogSDKCrashReporting (1.19.0):
+    - DatadogSDK (= 1.19.0)
     - PLCrashReporter (~> 1.11.0)
   - DictionaryCoder (1.0.8)
   - Flutter (1.0.0)
   - integration_test (0.0.1):
     - Flutter
-  - PLCrashReporter (1.11.0)
+  - PLCrashReporter (1.11.1)
   - shared_preferences_foundation (0.0.1):
     - Flutter
     - FlutterMacOS
 
 DEPENDENCIES:
   - datadog_flutter_plugin (from `.symlinks/plugins/datadog_flutter_plugin/ios`)
-  - DatadogSDK (from `https://github.com/DataDog/dd-sdk-ios`, branch `develop`)
-  - DatadogSDKCrashReporting (from `https://github.com/DataDog/dd-sdk-ios`, branch `develop`)
   - Flutter (from `Flutter`)
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/ios`)
 
 SPEC REPOS:
   trunk:
+    - DatadogSDK
+    - DatadogSDKCrashReporting
     - DictionaryCoder
     - PLCrashReporter
 
 EXTERNAL SOURCES:
   datadog_flutter_plugin:
     :path: ".symlinks/plugins/datadog_flutter_plugin/ios"
-  DatadogSDK:
-    :branch: develop
-    :git: https://github.com/DataDog/dd-sdk-ios
-  DatadogSDKCrashReporting:
-    :branch: develop
-    :git: https://github.com/DataDog/dd-sdk-ios
   Flutter:
     :path: Flutter
   integration_test:
@@ -46,24 +40,16 @@ EXTERNAL SOURCES:
   shared_preferences_foundation:
     :path: ".symlinks/plugins/shared_preferences_foundation/ios"
 
-CHECKOUT OPTIONS:
-  DatadogSDK:
-    :commit: 86b5628fe3fe2665614b7345555f8178bb72d736
-    :git: https://github.com/DataDog/dd-sdk-ios
-  DatadogSDKCrashReporting:
-    :commit: 86b5628fe3fe2665614b7345555f8178bb72d736
-    :git: https://github.com/DataDog/dd-sdk-ios
-
 SPEC CHECKSUMS:
-  datadog_flutter_plugin: 286f35803b77ceb07bc1e0a383dd9fc231058473
-  DatadogSDK: b1d2f64053b4e79fcb52859070f868d6696c4e31
-  DatadogSDKCrashReporting: 0a2afb7b22765f5188e3d3e48be1cd9b7c3368e5
+  datadog_flutter_plugin: 94092c99926abf963c8c3412ca72147bdb33be9a
+  DatadogSDK: 7608b3689363f4d4b0f09fbd7d1afa0c386e5dac
+  DatadogSDKCrashReporting: 46e492d957fa454101102e70b14f67bf33a36787
   DictionaryCoder: 5f84fff69f54cb806071538430bdafe04a89d658
   Flutter: f04841e97a9d0b0a8025694d0796dd46242b2854
   integration_test: 13825b8a9334a850581300559b8839134b124670
-  PLCrashReporter: 7a9dff14a23ba5d2e28c6160f0bb6fada5e71a8d
+  PLCrashReporter: 5d2d3967afe0efad61b3048d617e2199a5d1b787
   shared_preferences_foundation: 297b3ebca31b34ec92be11acd7fb0ba932c822ca
 
-PODFILE CHECKSUM: c53fdde8642f86b334dabc53465b6b275821e471
+PODFILE CHECKSUM: 47ae3c160805f94bb4bbc032e7d7de853370d553
 
 COCOAPODS: 1.12.0
