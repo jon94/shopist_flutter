@@ -43,7 +43,7 @@ android {
 
     defaultConfig {
         applicationId "com.example.shopistflutter"
-        minSdkVersion 19
+        minSdkVersion 21
         targetSdkVersion 31
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
