@@ -23,7 +23,7 @@ Future<void> _initializeDatadog() async {
   await dotenv.load();
   var firstPartyHost = 'shopist.io';
 
-  DatadogSdk.instance.sdkVerbosity = Verbosity.verbose;
+  DatadogSdk.instance.sdkVerbosity = CoreLoggerLevel.debug;
 
   var endpoint = dotenv.maybeGet('DD_ENDPOINT');
   String? logsEndpoint;
@@ -38,30 +38,28 @@ Future<void> _initializeDatadog() async {
     }
   }
 
-  final ddConfig = DdSdkConfiguration(
+  final ddConfig = DatadogConfiguration(
     clientToken: dotenv.get('DD_CLIENT_TOKEN'),
     env: dotenv.get('DD_ENV'),
     site: DatadogSite.us1,
-    trackingConsent: TrackingConsent.granted,
     firstPartyHosts: [firstPartyHost],
     batchSize: BatchSize.small,
     uploadFrequency: UploadFrequency.frequent,
     nativeCrashReportEnabled: true,
-    customLogsEndpoint: logsEndpoint,
-    loggingConfiguration: LoggingConfiguration(
-      printLogsToConsole: true,
-    ),
-    rumConfiguration: RumConfiguration(
+    loggingConfiguration:
+        DatadogLoggingConfiguration(customEndpoint: logsEndpoint),
+    rumConfiguration: DatadogRumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
-      tracingSamplingRate: 100.0,
+      traceSampleRate: 100.0,
       longTaskThreshold: 0.3,
       reportFlutterPerformance: true,
       customEndpoint: rumEndpoint,
     ),
-    serviceName: 'com.example.shopistFlutter',
+    service: 'com.example.shopistFlutter',
   )..enableHttpTracking();
 
-  return await DatadogSdk.instance.initialize(ddConfig);
+  return await DatadogSdk.instance
+      .initialize(ddConfig, TrackingConsent.granted);
 }
 
 void crashRandomly() {
@@ -70,6 +68,8 @@ void crashRandomly() {
     Crasher().crash();
   }
 }
+
+DatadogLogger? globalLogger;
 
 void main() async {
   // If we have a scenario, that means the tester has
@@ -94,8 +94,12 @@ void main() async {
       );
     }
 
-    DatadogSdk.instance.logs
-        ?.addTag('build_configuration', kDebugMode ? 'debug' : 'release');
+    globalLogger = DatadogSdk.instance.logs?.createLogger(
+      DatadogLoggerConfiguration(),
+    );
+
+    globalLogger?.addTag(
+        'build_configuration', kDebugMode ? 'debug' : 'release');
 
     runApp(ShopistApp(scenario: scenario));
   }, (e, s) {

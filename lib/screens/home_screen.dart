@@ -34,8 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadingFuture = _fetchCategories();
 
     if (!didLogCurrentScenario) {
-      DatadogSdk.instance.logs?.debug(
-          'Displaying `HomeScreen` for the first time',
+      globalLogger?.debug('Displaying `HomeScreen` for the first time',
           attributes: {'current-scenario': scenario?.toJson()});
       didLogCurrentScenario = true;
     }
@@ -125,7 +124,7 @@ class CategoryTile extends StatelessWidget {
                 Center(
                   child: Text(
                     category.title,
-                    style: theme.textTheme.headline3
+                    style: theme.textTheme.displaySmall
                         ?.copyWith(color: Colors.white),
                   ),
                 )
