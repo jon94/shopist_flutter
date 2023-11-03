@@ -42,28 +42,25 @@ Future<void> _initializeDatadog(Scenario scenario) async {
 
   var firstPartyHost = 'shopist.io';
 
-  final ddConfig = DdSdkConfiguration(
+  final ddConfig = DatadogConfiguration(
     clientToken: dotenv.get('DD_CLIENT_TOKEN'),
     env: dotenv.get('DD_ENV'),
     site: DatadogSite.us1,
     version: scenario.appVersion,
-    trackingConsent: TrackingConsent.granted,
     batchSize: BatchSize.small,
     uploadFrequency: UploadFrequency.frequent,
     nativeCrashReportEnabled: true,
     firstPartyHosts: [firstPartyHost],
-    loggingConfiguration: LoggingConfiguration(
-      printLogsToConsole: true,
-    ),
-    rumConfiguration: RumConfiguration(
+    loggingConfiguration: DatadogLoggingConfiguration(),
+    rumConfiguration: DatadogRumConfiguration(
       applicationId: dotenv.get('DD_APPLICATION_ID'),
-      tracingSamplingRate: 100.0,
+      traceSampleRate: 100.0,
       reportFlutterPerformance: true,
       longTaskThreshold: 0.3,
     ),
   )..enableHttpTracking();
 
-  DatadogSdk.instance.sdkVerbosity = Verbosity.verbose;
+  DatadogSdk.instance.sdkVerbosity = CoreLoggerLevel.debug;
 
-  await DatadogSdk.instance.initialize(ddConfig);
+  await DatadogSdk.instance.initialize(ddConfig, TrackingConsent.granted);
 }

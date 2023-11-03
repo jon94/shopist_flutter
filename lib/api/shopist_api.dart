@@ -74,15 +74,15 @@ class ShopistApi {
     await unblockedSleep(SleepDuration.short);
     final resourceKey = url.pathSegments.join();
     DatadogSdk.instance.rum
-        ?.startResourceLoading(resourceKey, RumHttpMethod.get, url.toString());
+        ?.startResource(resourceKey, RumHttpMethod.get, url.toString());
     await unblockedSleep(SleepDuration.short);
 
     if (scenario?.hasErrors ?? false) {
-      DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(resourceKey,
+      DatadogSdk.instance.rum?.stopResourceWithErrorInfo(resourceKey,
           'Shipping and taxes cannot be fetched from server', 'NetworkError');
     } else {
       DatadogSdk.instance.rum
-          ?.stopResourceLoading(resourceKey, 200, RumResourceType.native);
+          ?.stopResource(resourceKey, 200, RumResourceType.native);
     }
   }
 
@@ -91,14 +91,14 @@ class ShopistApi {
     await unblockedSleep(SleepDuration.short);
     final resourceKey = url.pathSegments.join();
     DatadogSdk.instance.rum
-        ?.startResourceLoading(resourceKey, RumHttpMethod.post, url.toString());
+        ?.startResource(resourceKey, RumHttpMethod.post, url.toString());
     await unblockedSleep(SleepDuration.medium);
 
     if (scenario?.hasErrors ?? false) {
-      DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(
+      DatadogSdk.instance.rum?.stopResourceWithErrorInfo(
           resourceKey, 'Info cannot be updated via server', 'NetworkError');
     } else {
-      DatadogSdk.instance.rum?.stopResourceLoading(resourceKey, 200,
+      DatadogSdk.instance.rum?.stopResource(resourceKey, 200,
           RumResourceType.native, _random.nextInt(3072) + 1024);
     }
   }
@@ -109,14 +109,14 @@ class ShopistApi {
     await unblockedSleep(SleepDuration.short);
     final resourceKey = url.pathSegments.join();
     DatadogSdk.instance.rum
-        ?.startResourceLoading(resourceKey, RumHttpMethod.get, url.toString());
+        ?.startResource(resourceKey, RumHttpMethod.get, url.toString());
     await unblockedSleep(SleepDuration.long);
 
     if (scenario?.hasErrors ?? false) {
-      DatadogSdk.instance.rum?.stopResourceLoadingWithErrorInfo(resourceKey,
+      DatadogSdk.instance.rum?.stopResourceWithErrorInfo(resourceKey,
           'Custom font cannot be fetched from server', 'NetworkError');
     } else {
-      DatadogSdk.instance.rum?.stopResourceLoading(resourceKey, 200,
+      DatadogSdk.instance.rum?.stopResource(resourceKey, 200,
           RumResourceType.font, (_random.nextInt(128) + 128) * 1000);
     }
   }

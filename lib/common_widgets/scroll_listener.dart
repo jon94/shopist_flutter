@@ -29,12 +29,12 @@ class ScrollListener extends StatelessWidget {
   bool _onNotification(ScrollNotification notification) {
     if (notification is ScrollStartNotification) {
       var direction = notification.metrics.axisDirection;
-      DatadogSdk.instance.rum?.startUserAction(
-          RumUserActionType.scroll, _directionString(direction));
+      DatadogSdk.instance.rum
+          ?.startAction(RumActionType.scroll, _directionString(direction));
     } else if (notification is ScrollEndNotification) {
       var direction = notification.metrics.axisDirection;
-      DatadogSdk.instance.rum?.stopUserAction(
-          RumUserActionType.scroll, _directionString(direction));
+      DatadogSdk.instance.rum
+          ?.stopAction(RumActionType.scroll, _directionString(direction));
     }
     return false;
   }

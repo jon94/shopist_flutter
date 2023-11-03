@@ -61,8 +61,7 @@ class _CartScreenState extends State<CartScreen>
 
     _breakdown = await cart?.generateBreakdown(api);
 
-    DatadogSdk.instance.logs
-        ?.info('Cart is shown with ${cart?.items.length} items');
+    globalLogger?.info('Cart is shown with ${cart?.items.length} items');
 
     unawaited(api.fakeUpdateInfoCall());
     unawaited(api.fakeFetchFontCall());
@@ -131,8 +130,7 @@ class _CartScreenState extends State<CartScreen>
       if (_pushTime != null) {
         final duration = DateTime.now().difference(_pushTime!);
         final time = duration.inMilliseconds / 1000;
-        DatadogSdk.instance.logs
-            ?.info('Pay tapped in ${time.toStringAsFixed(2)} seconds');
+        globalLogger?.info('Pay tapped in ${time.toStringAsFixed(2)} seconds');
       }
 
       setState(() {
@@ -145,14 +143,14 @@ class _CartScreenState extends State<CartScreen>
       try {
         randomException();
         await api.checkout(payment, null);
-        DatadogSdk.instance.rum?.addUserAction(RumUserActionType.custom,
-            'Purchase', {'purchaseAmount': totalAmount});
+        DatadogSdk.instance.rum?.addAction(
+            RumActionType.custom, 'Purchase', {'purchaseAmount': totalAmount});
         await _showSimpleAlert('Nice!', 'Your order has been placed!');
         cart?.clear();
         Navigator.of(context).pop();
       } on ShopistApiException {
         DatadogSdk.instance.rum
-            ?.addUserAction(RumUserActionType.custom, 'Purchase failed');
+            ?.addAction(RumActionType.custom, 'Purchase failed');
         await _showSimpleAlert(
             'Uh oh..', 'Sorry, there was an error processing your request.');
       } finally {
@@ -385,12 +383,12 @@ class ChargeBreakdownWidget extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Total',
-                  style: theme.textTheme.headline5,
+                  style: theme.textTheme.headlineSmall,
                 ),
               ),
               Text(
                 currencyFormatter.format(chargeBreakdown.total),
-                style: theme.textTheme.headline5,
+                style: theme.textTheme.headlineSmall,
               ),
             ],
           ),
