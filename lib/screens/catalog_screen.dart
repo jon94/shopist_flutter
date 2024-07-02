@@ -128,7 +128,7 @@ class ProductCard extends StatelessWidget {
                           color: Colors.black.withAlpha(30),
                           child: Text(
                             product.isInStock ? 'IN STOCK' : 'SOLD OUT',
-                            style: theme.textTheme.caption?.copyWith(
+                            style: theme.textTheme.labelMedium?.copyWith(
                               color:
                                   product.isInStock ? Colors.white : Colors.red,
                             ),
@@ -147,7 +147,7 @@ class ProductCard extends StatelessWidget {
                         children: [
                           Text(
                             product.name,
-                            style: theme.textTheme.headline6,
+                            style: theme.textTheme.headlineSmall,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
