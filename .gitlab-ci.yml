@@ -1,0 +1,60 @@
+include:
+  - 'https://gitlab-templates.ddbuild.io/slack-notifier/v1/template.yml'
+
+variables:
+  IS_ON_CI: $CI
+  IOS_SIMULATOR: "iPhone 15"  
+    
+stages:
+  - test_scenarios
+
+.script_lib:
+  prebuild:
+    - export PATH=$PATH:$HOME/.pub-cache/bin
+    - flutter upgrade
+    - flutter --version
+    - xcode-select -p
+    - xcodebuild -runFirstLaunch
+    - xcodebuild -downloadPlatform iOS
+    - git clone https://github.com/DataDog/dd-sdk-flutter.git ../dd-sdk-flutter
+    - pushd ../dd-sdk-flutter/packages/datadog_flutter_plugin
+    - flutter pub get
+    - flutter pub run build_runner build
+    - popd
+    - flutter pub get
+    - flutter pub run build_runner build
+    # Generate env
+    - vault login -method=aws -no-print
+    - export DD_CLIENT_TOKEN=$(vault kv get -field=client_token kv/aws/arn:aws:iam::486234852809:role/ci-shopist_flutter/keys)
+    - export DD_APPLICATION_ID=$(vault kv get -field=application_id kv/aws/arn:aws:iam::486234852809:role/ci-shopist_flutter/keys)
+    - ./generate_env.sh
+  launch_android:
+    - yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;33.0.3" "platform-tools" "platforms;android-33" || true
+    - yes | flutter doctor --android-licenses || true
+    - pushd ../dd-sdk-flutter/tools/ci
+    - dart pub get && dart run ci_helpers start_sim --platform android --sdk "33"
+    - popd
+  launch_ios:
+    - flutter emulators --launch apple_ios_simulator
+    - sleep 5
+
+android_test_scenarios:
+  stage: test_scenarios
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_android]
+    - dart scenario_runner.dart --platform android 5
+
+ios_test_scenarios:
+  stage: test_scenarios
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_ios]
+    - dart scenario_runner.dart --platform ios 5
+    
