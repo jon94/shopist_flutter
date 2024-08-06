@@ -16,7 +16,7 @@ stages:
     - xcode-select -p
     - xcodebuild -runFirstLaunch
     - xcodebuild -downloadPlatform iOS
-    - git clone https://github.com/DataDog/dd-sdk-flutter.git ../dd-sdk-flutter
+    - git -C ../dd-sdk-flutter pull || git clone https://github.com/DataDog/dd-sdk-flutter.git ../dd-sdk-flutter
     - pushd ../dd-sdk-flutter/packages/datadog_flutter_plugin
     - flutter pub get
     - flutter pub run build_runner build
