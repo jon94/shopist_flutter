@@ -7,6 +7,7 @@ variables:
     
 stages:
   - test_scenarios
+  - crash_scenarios
 
 .script_lib:
   prebuild:
@@ -57,4 +58,25 @@ ios_test_scenarios:
     - !reference [.script_lib, prebuild]
     - !reference [.script_lib, launch_ios]
     - dart scenario_runner.dart --platform ios 5
+    
+
+android_crash_scenarios:
+  stage: crash_scenarios
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_android]
+    - dart scenario_runner.dart --crash-scenarios-only --platform android 1 
+
+ios_crash_scenarios:
+  stage: crash_scenarios
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_ios]
+    - dart scenario_runner.dart --crash-scenarios-only --platform ios 1 
     
