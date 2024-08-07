@@ -6,6 +6,7 @@ variables:
   IOS_SIMULATOR: "iPhone 15"  
     
 stages:
+  - build
   - test_scenarios
   - crash_scenarios
 
@@ -39,8 +40,20 @@ stages:
     - flutter emulators --launch apple_ios_simulator
     - sleep 5
 
+build:
+  stage: build
+  except: [ schedules ]
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - flutter build ios
+    - flutter build android
+
 android_test_scenarios:
   stage: test_scenarios
+  only: [ schedules ]
   tags:
     - macos:sonoma
     - specific:true
@@ -51,6 +64,7 @@ android_test_scenarios:
 
 ios_test_scenarios:
   stage: test_scenarios
+  only: [ schedules ]
   tags:
     - macos:sonoma
     - specific:true
@@ -62,6 +76,7 @@ ios_test_scenarios:
 
 android_crash_scenarios:
   stage: crash_scenarios
+  only: [ schedules ]
   tags:
     - macos:sonoma
     - specific:true
@@ -72,6 +87,7 @@ android_crash_scenarios:
 
 ios_crash_scenarios:
   stage: crash_scenarios
+  only: [ schedules ]
   tags:
     - macos:sonoma
     - specific:true
