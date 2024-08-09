@@ -7,6 +7,7 @@ variables:
     
 stages:
   - build
+  - notify
   - test_scenarios
   - crash_scenarios
 
@@ -48,8 +49,20 @@ build:
     - specific:true
   script:
     - !reference [.script_lib, prebuild]
-    - flutter build ios
-    - flutter build android
+    - flutter build ios --simulator
+    - flutter build apk
+
+notify:publish-develop-failure:
+  extends: .slack-notifier-base
+  stage: notify
+  except: [ schedules ]
+  when: on_failure
+  only:
+    - develop
+  script:
+    - BUILD_URL="$CI_PROJECT_URL/pipelines/$CI_PIPELINE_ID"
+    - 'MESSAGE_TEXT=":status_alert: $CI_PROJECT_NAME $CI_COMMIT_TAG develop pipeline <$BUILD_URL|$COMMIT_MESSAGE> failed."'
+    - postmessage "#mobile-sdk-ops" "$MESSAGE_TEXT"
 
 android_test_scenarios:
   stage: test_scenarios
