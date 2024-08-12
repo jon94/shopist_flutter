@@ -1,0 +1,111 @@
+include:
+  - 'https://gitlab-templates.ddbuild.io/slack-notifier/v1/template.yml'
+
+variables:
+  IS_ON_CI: $CI
+  IOS_SIMULATOR: "iPhone 15"  
+    
+stages:
+  - build
+  - notify
+  - test_scenarios
+  - crash_scenarios
+
+.script_lib:
+  prebuild:
+    - export PATH=$PATH:$HOME/.pub-cache/bin
+    - flutter upgrade
+    - flutter --version
+    - xcode-select -p
+    - xcodebuild -runFirstLaunch
+    - xcodebuild -downloadPlatform iOS
+    - git -C ../dd-sdk-flutter pull || git clone https://github.com/DataDog/dd-sdk-flutter.git ../dd-sdk-flutter
+    - pushd ../dd-sdk-flutter/packages/datadog_flutter_plugin
+    - flutter pub get
+    - flutter pub run build_runner build
+    - popd
+    - flutter pub get
+    - flutter pub run build_runner build
+    # Generate env
+    - vault login -method=aws -no-print
+    - export DD_CLIENT_TOKEN=$(vault kv get -field=client_token kv/aws/arn:aws:iam::486234852809:role/ci-shopist_flutter/keys)
+    - export DD_APPLICATION_ID=$(vault kv get -field=application_id kv/aws/arn:aws:iam::486234852809:role/ci-shopist_flutter/keys)
+    - ./generate_env.sh
+  launch_android:
+    - yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;33.0.3" "platform-tools" "platforms;android-33" || true
+    - yes | flutter doctor --android-licenses || true
+    - pushd ../dd-sdk-flutter/tools/ci
+    - dart pub get && dart run ci_helpers start_sim --platform android --sdk "33"
+    - popd
+  launch_ios:
+    - flutter emulators --launch apple_ios_simulator
+    - sleep 5
+
+build:
+  stage: build
+  except: [ schedules ]
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - flutter build ios --simulator
+    - flutter build apk
+
+notify:publish-develop-failure:
+  extends: .slack-notifier-base
+  stage: notify
+  except: [ schedules ]
+  when: on_failure
+  only:
+    - develop
+  script:
+    - BUILD_URL="$CI_PROJECT_URL/pipelines/$CI_PIPELINE_ID"
+    - 'MESSAGE_TEXT=":status_alert: $CI_PROJECT_NAME $CI_COMMIT_TAG develop pipeline <$BUILD_URL|$COMMIT_MESSAGE> failed."'
+    - postmessage "#mobile-sdk-ops" "$MESSAGE_TEXT"
+
+android_test_scenarios:
+  stage: test_scenarios
+  only: [ schedules ]
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_android]
+    - dart scenario_runner.dart --platform android 5
+
+ios_test_scenarios:
+  stage: test_scenarios
+  only: [ schedules ]
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_ios]
+    - dart scenario_runner.dart --platform ios 5
+    
+
+android_crash_scenarios:
+  stage: crash_scenarios
+  only: [ schedules ]
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_android]
+    - dart scenario_runner.dart --crash-scenarios-only --platform android 1 
+
+ios_crash_scenarios:
+  stage: crash_scenarios
+  only: [ schedules ]
+  tags:
+    - macos:sonoma
+    - specific:true
+  script:
+    - !reference [.script_lib, prebuild]
+    - !reference [.script_lib, launch_ios]
+    - dart scenario_runner.dart --crash-scenarios-only --platform ios 1 
+    
