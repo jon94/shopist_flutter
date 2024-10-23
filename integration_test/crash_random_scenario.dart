@@ -73,6 +73,7 @@ Future<void> _initializeDatadog(Scenario scenario) async {
       applicationId: dotenv.get('DD_APPLICATION_ID'),
       traceSampleRate: 100.0,
       longTaskThreshold: 0.3,
+      reportFlutterPerformance: true,
     ),
   )..enableHttpTracking();
 
