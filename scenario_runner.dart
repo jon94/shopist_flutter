@@ -71,6 +71,19 @@ Future<void> runCrashScenario(String device) async {
   print('Done.');
 }
 
+Future<Process> startLogsProcess(String device) async {
+  print('Starting flutter logs process');
+  final process = await Process.start('flutter', [
+    'logs',
+    '-d',
+    device,
+    '--clear',
+  ]);
+
+  unawaited(process.stdout.transform(utf8.decoder).forEach(print));
+  return process;
+}
+
 Future<int> main(List<String> args) async {
   final argParser = ArgParser()
     ..addOption('platform', abbr: 'p')
@@ -104,6 +117,8 @@ Future<int> main(List<String> args) async {
     }
   }
 
+  final logsProcess = await startLogsProcess(deviceIds.first);
+
   if (!crashScenariosOnly) {
     for (int i = 0; i < numScenarios; ++i) {
       await runScenario(i, deviceIds);
@@ -117,6 +132,8 @@ Future<int> main(List<String> args) async {
     print('Starting crash scenario $i/$numCrashRuns on $device');
     await runCrashScenario(device);
   }
+
+  logsProcess.kill();
 
   return 0;
 }

@@ -1,22 +1,22 @@
 PODS:
   - datadog_flutter_plugin (0.0.1):
-    - DatadogCore (= 2.13.0)
-    - DatadogCrashReporting (= 2.13.0)
-    - DatadogInternal (= 2.13.0)
-    - DatadogLogs (= 2.13.0)
-    - DatadogRUM (= 2.13.0)
+    - DatadogCore (~> 2)
+    - DatadogCrashReporting (~> 2)
+    - DatadogInternal (~> 2)
+    - DatadogLogs (~> 2)
+    - DatadogRUM (~> 2)
     - DictionaryCoder (= 1.0.8)
     - Flutter
-  - DatadogCore (2.13.0):
-    - DatadogInternal (= 2.13.0)
-  - DatadogCrashReporting (2.13.0):
-    - DatadogInternal (= 2.13.0)
+  - DatadogCore (2.21.0):
+    - DatadogInternal (= 2.21.0)
+  - DatadogCrashReporting (2.21.0):
+    - DatadogInternal (= 2.21.0)
     - PLCrashReporter (~> 1.11.2)
-  - DatadogInternal (2.13.0)
-  - DatadogLogs (2.13.0):
-    - DatadogInternal (= 2.13.0)
-  - DatadogRUM (2.13.0):
-    - DatadogInternal (= 2.13.0)
+  - DatadogInternal (2.21.0)
+  - DatadogLogs (2.21.0):
+    - DatadogInternal (= 2.21.0)
+  - DatadogRUM (2.21.0):
+    - DatadogInternal (= 2.21.0)
   - DictionaryCoder (1.0.8)
   - Flutter (1.0.0)
   - integration_test (0.0.1):
@@ -53,15 +53,15 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/shared_preferences_foundation/darwin"
 
 SPEC CHECKSUMS:
-  datadog_flutter_plugin: 620cefeb0a26a9271190d918059e33309416c603
-  DatadogCore: 9390fd07a89f57a23983de66fbec5bf3c2034f7a
-  DatadogCrashReporting: 79b67b790df186524fc76d45c0b8ce751c36ef41
-  DatadogInternal: 61ab12516d2faad79e35973534c29a72b0d44382
-  DatadogLogs: 912d7b3fd3d75df856de060082b785f92f7cefe6
-  DatadogRUM: b5629479d4553d80f2a57ef9db44ce37e56f8b97
+  datadog_flutter_plugin: de391eba42569ec1d8282aa1c49b4172603acc90
+  DatadogCore: 20847d2db8c530468fbb5addb9019cf4e4815501
+  DatadogCrashReporting: 43ed1a336363b18d6a2dcf4fefbe9592e201106f
+  DatadogInternal: 0ec96370664be589280df720cf996e11916bb85f
+  DatadogLogs: bf56d4c17c8062d4bc06f3f9d48b3e7e75eed819
+  DatadogRUM: 60fbe3ba3336eca6c98051e2de2baa42fd62ba10
   DictionaryCoder: 5f84fff69f54cb806071538430bdafe04a89d658
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
-  integration_test: ce0a3ffa1de96d1a89ca0ac26fca7ea18a749ef4
+  integration_test: 252f60fa39af5e17c3aa9899d35d908a0721b573
   PLCrashReporter: 499c53b0104f95c302d94fd723ebb03c56d9bac8
   shared_preferences_foundation: fcdcbc04712aee1108ac7fda236f363274528f78
 
