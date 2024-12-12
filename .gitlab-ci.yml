@@ -34,7 +34,7 @@ stages:
   launch_android:
     - yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "build-tools;33.0.3" "platform-tools" "platforms;android-33" || true
     - yes | flutter doctor --android-licenses || true
-    - killall adb
+    - killall adb || true
     - $ANDROID_HOME/platform-tools/adb start-server
     - pushd ../dd-sdk-flutter/tools/ci
     - dart pub get && dart run ci_helpers start_sim --platform android --sdk "33"
