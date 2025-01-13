@@ -10,10 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.2
-  datadog_flutter_plugin:
-    path: ../dd-sdk-flutter/packages/datadog_flutter_plugin
-  datadog_tracking_http_client:
-    path: ../dd-sdk-flutter/packages/datadog_tracking_http_client
+  datadog_flutter_plugin: ^2.10.0
+  datadog_tracking_http_client: ^2.2.0
   collection: ^1.15.0
   http: ^1.0.0
   flutter_dotenv: ^5.0.2
@@ -25,10 +23,6 @@ dependencies:
   uuid: ^4.0.0
   dotenv: ^3.0.0
   shared_preferences: ^2.0.13
-
-dependency_overrides:
-  datadog_flutter_plugin:
-    path: ../dd-sdk-flutter/packages/datadog_flutter_plugin
   
 dev_dependencies:
   flutter_test:

@@ -188,17 +188,19 @@ packages:
   datadog_flutter_plugin:
     dependency: "direct main"
     description:
-      path: "../dd-sdk-flutter/packages/datadog_flutter_plugin"
-      relative: true
-    source: path
+      name: datadog_flutter_plugin
+      sha256: d01efdf00b50b3c965254a07100ab948b6891aff3a2e0a7865a6a8efcb5d7e35
+      url: "https://pub.dev"
+    source: hosted
     version: "2.10.0"
   datadog_tracking_http_client:
     dependency: "direct main"
     description:
-      path: "../dd-sdk-flutter/packages/datadog_tracking_http_client"
-      relative: true
-    source: path
-    version: "2.3.0"
+      name: datadog_tracking_http_client
+      sha256: "4fd525bd1da68601d4afbd7ef02f5b30cae0196485338b67b48372ce9ef72835"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.2.0"
   dotenv:
     dependency: "direct main"
     description:
