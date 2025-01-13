@@ -72,41 +72,49 @@ void crashRandomly() {
 DatadogLogger? globalLogger;
 
 void main() async {
-  // If we have a scenario, that means the tester has
-  // initialized datadog and we don't need to.
-  await runZonedGuarded(() async {
-    WidgetsFlutterBinding.ensureInitialized();
-    if (scenario == null) {
-      await _initializeDatadog();
-    } else {
-      var user = scenario?.user;
-      if (user != null) {
-        DatadogSdk.instance
-            .setUserInfo(id: user.id, name: user.name, email: user.email);
-      }
-
-      final rum = DatadogSdk.instance.rum;
-
-      rum?.addAttribute('hasPurchased', false);
-      rum?.addAttribute(
-        'network.override.client.ip',
-        user?.ipAddress ?? '127.0.0.1',
-      );
-    }
-
-    globalLogger = DatadogSdk.instance.logs?.createLogger(
-      DatadogLoggerConfiguration(),
-    );
-
-    globalLogger?.addTag(
-        'build_configuration', kDebugMode ? 'debug' : 'release');
-
-    runApp(ShopistApp(scenario: scenario));
-  }, (e, s) {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Manual initialization of Flutter error tracking. Done
+  // by `DatadogSdk.runApp` normally, but done manually for this app.
+  final originalOnError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    DatadogSdk.instance.rum?.handleFlutterError(details);
+    originalOnError?.call(details);
+  };
+  final platformOriginalOnError = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (e, st) {
     DatadogSdk.instance.rum?.addErrorInfo(
       e.toString(),
       RumErrorSource.source,
-      stackTrace: s,
+      stackTrace: st,
     );
-  });
+    return platformOriginalOnError?.call(e, st) ?? false;
+  };
+
+  // If we have a scenario, that means the tester has
+  // initialized datadog and we don't need to.
+  if (scenario == null) {
+    await _initializeDatadog();
+  } else {
+    var user = scenario?.user;
+    if (user != null) {
+      DatadogSdk.instance
+          .setUserInfo(id: user.id, name: user.name, email: user.email);
+    }
+
+    final rum = DatadogSdk.instance.rum;
+
+    rum?.addAttribute('hasPurchased', false);
+    rum?.addAttribute(
+      'network.override.client.ip',
+      user?.ipAddress ?? '127.0.0.1',
+    );
+  }
+
+  globalLogger = DatadogSdk.instance.logs?.createLogger(
+    DatadogLoggerConfiguration(),
+  );
+
+  globalLogger?.addTag('build_configuration', kDebugMode ? 'debug' : 'release');
+
+  runApp(ShopistApp(scenario: scenario));
 }
