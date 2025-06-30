@@ -10,11 +10,11 @@ import 'package:transparent_image/transparent_image.dart';
 import '../api/models.dart';
 import '../api/shopist_api.dart';
 import '../common_widgets/loading_widget.dart';
-import '../common_widgets/scroll_listener.dart';
-import '../common_widgets/shopist_scaffold.dart';
 import '../main.dart';
 import '../testing_components/sleeps.dart';
+import 'cart_screen.dart';
 import 'catalog_screen.dart';
+import 'dashboard_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -26,6 +26,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   static bool didLogCurrentScenario = false;
 
+  int _currentTab = 0;
   Future<List<Category>>? _loadingFuture;
 
   @override
@@ -60,28 +61,60 @@ class _HomeScreenState extends State<HomeScreen> {
     print('✅ Unblocking main thread!');
   }
 
+  Widget _buildCurrentTab(BuildContext context) {
+    return switch (_currentTab) {
+      0 => const DashboardScreen(),
+      1 => const CartScreen(),
+      _ => const Placeholder(),
+    };
+  }
+
+  String _getTitle() {
+    return switch (_currentTab) {
+      0 => 'Couch Cache',
+      1 => 'Cart',
+      _ => 'Unknown',
+    }
+        .toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ShopistScaffold(
-      title: const Text('Categories'),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          _getTitle(),
+          style: const TextStyle(
+            fontFamily: 'Futura',
+            fontWeight: FontWeight.bold,
+            fontSize: 30,
+          ),
+        ),
+      ),
       body: LoadingWidget(
         future: _loadingFuture!,
         builder: (context, List<Category> data) {
           return Container(
             padding: const EdgeInsets.all(8),
-            child: ScrollListener(
-              child: GridView.builder(
-                itemCount: data.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 1,
-                ),
-                itemBuilder: (context, i) => CategoryTile(
-                  category: data[i],
-                  onTap: () => _onItemTapped(data[i]),
-                ),
-              ),
-            ),
+            child: _buildCurrentTab(context),
           );
+        },
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentTab,
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.shopping_cart), label: 'Cart'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+        ],
+        onTap: (value) {
+          setState(() {
+            _currentTab = value;
+          });
         },
       ),
     );
@@ -121,7 +154,9 @@ class CategoryTile extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
                 ),
-                Center(
+                Positioned(
+                  top: 30,
+                  left: 20,
                   child: Text(
                     category.title,
                     style: theme.textTheme.displaySmall

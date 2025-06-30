@@ -3,6 +3,7 @@
 // Copyright 2019-2022 Datadog, Inc.
 
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
+import 'package:datadog_session_replay/datadog_session_replay.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -22,6 +23,8 @@ class ShopistApp extends StatefulWidget {
 }
 
 class _ShopistAppState extends State<ShopistApp> {
+  final captureKey = GlobalKey();
+
   late DatadogNavigationObserver navigationObserver;
   late ShopistApi api;
 
@@ -35,22 +38,30 @@ class _ShopistAppState extends State<ShopistApp> {
 
   @override
   Widget build(BuildContext context) {
-    return DatadogNavigationObserverProvider(
-      navObserver: navigationObserver,
-      child: MultiProvider(
-        providers: [
-          Provider.value(value: api),
-          ChangeNotifierProvider(create: (_) => Cart())
-        ],
-        child: RumUserActionDetector(
-          rum: DatadogSdk.instance.rum,
-          child: MaterialApp(
-            title: 'Shopist',
-            theme: ThemeData(primarySwatch: Colors.deepPurple),
-            navigatorObservers: [
-              navigationObserver,
-            ],
-            home: const HomeScreen(),
+    return SessionReplayCapture(
+      key: captureKey,
+      sessionReplay: DatadogSessionReplay.instance!,
+      rum: DatadogSdk.instance.rum!,
+      child: DatadogNavigationObserverProvider(
+        navObserver: navigationObserver,
+        child: MultiProvider(
+          providers: [
+            Provider.value(value: api),
+            ChangeNotifierProvider(create: (_) => Cart())
+          ],
+          child: RumUserActionDetector(
+            rum: DatadogSdk.instance.rum,
+            child: MaterialApp(
+              title: 'Shopist',
+              theme: ThemeData(
+                appBarTheme: const AppBarTheme(color: Colors.lightBlue),
+                primarySwatch: Colors.deepPurple,
+              ),
+              navigatorObservers: [
+                navigationObserver,
+              ],
+              home: const HomeScreen(),
+            ),
           ),
         ),
       ),

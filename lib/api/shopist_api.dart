@@ -2,6 +2,7 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -13,6 +14,7 @@ import '../main.dart';
 import '../testing_components/scenario.dart';
 import '../testing_components/sleeps.dart';
 import 'models.dart';
+import 'product_details.dart';
 
 class ShopistApi {
   final Random _random = Random();
@@ -21,6 +23,8 @@ class ShopistApi {
   final Scenario? scenario;
 
   late final String featureFlagEvaluation;
+
+  final Map<int, ProductDetails> _productDetailsCache = {};
 
   ShopistApi(this.shopistDomain, this.scenario) {
     final featureVariants = ['control', 'version_a', 'version_b'];
@@ -47,6 +51,16 @@ class ShopistApi {
     }
 
     return [];
+  }
+
+  FutureOr<ProductDetails> getProductDetails(Product product) {
+    if (_productDetailsCache[product.id] case final details?) {
+      return details;
+    }
+
+    final details = ProductDetails.random();
+    _productDetailsCache[product.id] = details;
+    return details;
   }
 
   Future<PaymentResponse> checkout(Payment payment, String? couponCode) async {

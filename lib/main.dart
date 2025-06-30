@@ -7,6 +7,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
+import 'package:datadog_session_replay/datadog_session_replay.dart';
 import 'package:datadog_tracking_http_client/datadog_tracking_http_client.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -56,7 +57,12 @@ Future<void> _initializeDatadog() async {
       customEndpoint: rumEndpoint,
     ),
     service: 'com.example.shopistFlutter',
-  )..enableHttpTracking();
+  )
+    ..enableHttpTracking()
+    ..enableSessionReplay(DatadogSessionReplayConfiguration(
+      replaySampleRate: 1.0,
+      textAndInputPrivacyLevel: TextAndInputPrivacyLevel.maskSensitiveInputs,
+    ));
 
   return await DatadogSdk.instance
       .initialize(ddConfig, TrackingConsent.granted);
