@@ -25,6 +25,8 @@ dependencies:
   uuid: ^4.0.0
   dotenv: ^3.0.0
   shared_preferences: ^2.0.13
+  flutter_inappwebview: ^6.2.0-beta
+  datadog_inappwebview_tracking: ^1.1.0-beta
   
 dev_dependencies:
   flutter_test:

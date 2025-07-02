@@ -7,6 +7,9 @@ PODS:
     - DatadogRUM (~> 2)
     - DictionaryCoder (= 1.0.8)
     - Flutter
+  - datadog_inappwebview_tracking (0.0.1):
+    - DatadogCore (~> 2.20)
+    - Flutter
   - datadog_session_replay (0.0.1):
     - DatadogCore (~> 2)
     - Flutter
@@ -22,8 +25,16 @@ PODS:
     - DatadogInternal (= 2.28.1)
   - DictionaryCoder (1.0.8)
   - Flutter (1.0.0)
+  - flutter_inappwebview_ios (0.0.1):
+    - Flutter
+    - flutter_inappwebview_ios/Core (= 0.0.1)
+    - OrderedSet (~> 6.0.3)
+  - flutter_inappwebview_ios/Core (0.0.1):
+    - Flutter
+    - OrderedSet (~> 6.0.3)
   - integration_test (0.0.1):
     - Flutter
+  - OrderedSet (6.0.3)
   - PLCrashReporter (1.12.0)
   - shared_preferences_foundation (0.0.1):
     - Flutter
@@ -31,8 +42,10 @@ PODS:
 
 DEPENDENCIES:
   - datadog_flutter_plugin (from `.symlinks/plugins/datadog_flutter_plugin/ios`)
+  - datadog_inappwebview_tracking (from `.symlinks/plugins/datadog_inappwebview_tracking/ios`)
   - datadog_session_replay (from `.symlinks/plugins/datadog_session_replay/ios`)
   - Flutter (from `Flutter`)
+  - flutter_inappwebview_ios (from `.symlinks/plugins/flutter_inappwebview_ios/ios`)
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
 
@@ -44,15 +57,20 @@ SPEC REPOS:
     - DatadogLogs
     - DatadogRUM
     - DictionaryCoder
+    - OrderedSet
     - PLCrashReporter
 
 EXTERNAL SOURCES:
   datadog_flutter_plugin:
     :path: ".symlinks/plugins/datadog_flutter_plugin/ios"
+  datadog_inappwebview_tracking:
+    :path: ".symlinks/plugins/datadog_inappwebview_tracking/ios"
   datadog_session_replay:
     :path: ".symlinks/plugins/datadog_session_replay/ios"
   Flutter:
     :path: Flutter
+  flutter_inappwebview_ios:
+    :path: ".symlinks/plugins/flutter_inappwebview_ios/ios"
   integration_test:
     :path: ".symlinks/plugins/integration_test/ios"
   shared_preferences_foundation:
@@ -60,6 +78,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   datadog_flutter_plugin: d7c707cfa57f67bc7bd71d275cf38d94eef1aa48
+  datadog_inappwebview_tracking: 32fbbfd207e0a271d2ac13e788f5dc7080f8454d
   datadog_session_replay: 50aac665d5a87dc45b9cb2df38c779e6cf43f9b0
   DatadogCore: 26c0c0164a080a5e71134b039ccb44964f1f97a1
   DatadogCrashReporting: 9b789c2c8e554edba9757497286bc5fbb0416fbb
@@ -68,7 +87,9 @@ SPEC CHECKSUMS:
   DatadogRUM: f88adf173957ad44ea33912dbd4df94e2e40dc9d
   DictionaryCoder: 5f84fff69f54cb806071538430bdafe04a89d658
   Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
+  flutter_inappwebview_ios: 6f63631e2c62a7c350263b13fa5427aedefe81d4
   integration_test: 252f60fa39af5e17c3aa9899d35d908a0721b573
+  OrderedSet: e539b66b644ff081c73a262d24ad552a69be3a94
   PLCrashReporter: db59ef96fa3d25f3650040d02ec2798cffee75f2
   shared_preferences_foundation: fcdcbc04712aee1108ac7fda236f363274528f78
 

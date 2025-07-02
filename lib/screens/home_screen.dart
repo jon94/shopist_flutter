@@ -14,6 +14,7 @@ import '../common_widgets/loading_widget.dart';
 import '../main.dart';
 import 'cart_screen.dart';
 import 'dashboard_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -51,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen>
     return switch (_currentTab) {
       0 => const DashboardScreen(),
       1 => const CartScreen(),
+      2 => const ProfileScreen(),
       _ => const Placeholder(),
     };
   }
@@ -59,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen>
     return switch (_currentTab) {
       0 => 'Couch Cache',
       1 => 'Cart',
+      2 => 'Profile',
       _ => 'Unknown',
     }
         .toUpperCase();
