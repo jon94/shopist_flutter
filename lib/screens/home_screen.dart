@@ -2,18 +2,17 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
+import 'package:badges/badges.dart' as badge;
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:transparent_image/transparent_image.dart';
 
 import '../api/models.dart';
 import '../api/shopist_api.dart';
+import '../cart.dart';
 import '../common_widgets/loading_widget.dart';
 import '../main.dart';
-import '../testing_components/sleeps.dart';
 import 'cart_screen.dart';
-import 'catalog_screen.dart';
 import 'dashboard_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -23,7 +22,8 @@ class HomeScreen extends StatefulWidget {
   _HomeScreenState createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with RouteAware, DatadogRouteAwareMixin {
   static bool didLogCurrentScenario = false;
 
   int _currentTab = 0;
@@ -47,20 +47,6 @@ class _HomeScreenState extends State<HomeScreen> {
     return categories;
   }
 
-  void _onItemTapped(Category category) {
-    _performHeavyCalculations();
-    Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => CatalogScreen(category: category)));
-  }
-
-  void _performHeavyCalculations() {
-    // ignore: avoid_print
-    print('❌ Blocking main thread at ${DateTime.now()}');
-    blockedSleep(SleepDuration.medium);
-    // ignore: avoid_print
-    print('✅ Unblocking main thread!');
-  }
-
   Widget _buildCurrentTab(BuildContext context) {
     return switch (_currentTab) {
       0 => const DashboardScreen(),
@@ -80,6 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final cart = Provider.of<Cart>(context, listen: true);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -102,71 +89,34 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentTab,
-        items: const [
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(
             icon: Icon(Icons.home),
             label: 'Home',
           ),
           BottomNavigationBarItem(
-              icon: Icon(Icons.shopping_cart), label: 'Cart'),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
+            icon: badge.Badge(
+              position: badge.BadgePosition.topEnd(top: -15, end: -10),
+              badgeColor: Colors.redAccent,
+              showBadge: cart.items.isNotEmpty,
+              shape: badge.BadgeShape.circle,
+              badgeContent: Text(
+                cart.items.length > 9 ? '9+' : cart.items.length.toString(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              animationType: badge.BadgeAnimationType.scale,
+              child: const Icon(Icons.shopping_cart),
+            ),
+            label: 'Cart',
+          ),
+          const BottomNavigationBarItem(
+              icon: Icon(Icons.person), label: 'Profile'),
         ],
         onTap: (value) {
           setState(() {
             _currentTab = value;
           });
         },
-      ),
-    );
-  }
-}
-
-class CategoryTile extends StatelessWidget {
-  final Category category;
-  final VoidCallback onTap;
-
-  const CategoryTile({
-    Key? key,
-    required this.category,
-    required this.onTap,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      child: AspectRatio(
-        aspectRatio: 4 / 3,
-        child: RumUserActionAnnotation(
-          description: category.title,
-          child: GestureDetector(
-            onTap: onTap,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Container(color: theme.splashColor),
-                ),
-                Positioned.fill(
-                  child: FadeInImage.memoryNetwork(
-                    placeholder: kTransparentImage,
-                    image: category.cover,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Positioned(
-                  top: 30,
-                  left: 20,
-                  child: Text(
-                    category.title,
-                    style: theme.textTheme.displaySmall
-                        ?.copyWith(color: Colors.white),
-                  ),
-                )
-              ],
-            ),
-          ),
-        ),
       ),
     );
   }

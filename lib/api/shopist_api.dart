@@ -25,6 +25,7 @@ class ShopistApi {
   late final String featureFlagEvaluation;
 
   final Map<int, ProductDetails> _productDetailsCache = {};
+  final Map<int, bool> _favoriteCache = {};
 
   ShopistApi(this.shopistDomain, this.scenario) {
     final featureVariants = ['control', 'version_a', 'version_b'];
@@ -61,6 +62,14 @@ class ShopistApi {
     final details = ProductDetails.random();
     _productDetailsCache[product.id] = details;
     return details;
+  }
+
+  bool isFavorite(Product product) {
+    return _favoriteCache[product.id] ?? false;
+  }
+
+  bool setIsFavorite(Product product, bool favorite) {
+    return _favoriteCache[product.id] = favorite;
   }
 
   Future<PaymentResponse> checkout(Payment payment, String? couponCode) async {

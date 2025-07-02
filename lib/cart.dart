@@ -5,6 +5,7 @@
 import 'package:collection/collection.dart';
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'api/models.dart';
 import 'api/shopist_api.dart';
@@ -44,19 +45,32 @@ class ChargeBreakdown {
         );
 }
 
+final currencyFormatter = NumberFormat.currency(symbol: '€');
+
 class Cart extends ChangeNotifier {
   static const taxPercent = 0.18;
   static const shippingPerItem = 10.0;
+  double _discountRate = 0.0;
 
   final List<CartRow> _cartItems = [];
 
   UnmodifiableListView<CartRow> get items => UnmodifiableListView(_cartItems);
 
+  String get formatedSubtotal {
+    final orderValue =
+        _cartItems.map((e) => e.totalPrice).reduce((a, b) => a + b);
+    return currencyFormatter.format(orderValue);
+  }
+
   void add(Product product) {
-    if (hasProduct(product)) {
-      return;
+    final cartRow =
+        _cartItems.firstWhereOrNull((row) => row.product.id == product.id);
+    if (cartRow case final cartRow?) {
+      cartRow.count += 1;
+    } else {
+      DatadogSdk.instance.rum?.addAttribute('hasPurchased', false);
+      _cartItems.add(CartRow(product, 1));
     }
-    _cartItems.add(CartRow(product, 1));
     notifyListeners();
   }
 
@@ -66,7 +80,8 @@ class Cart extends ChangeNotifier {
   }
 
   bool hasProduct(Product product) {
-    return _cartItems.firstWhereOrNull((row) => row.product == product) != null;
+    return _cartItems.firstWhereOrNull((row) => row.product.id == product.id) !=
+        null;
   }
 
   void clear() {
@@ -80,6 +95,11 @@ class Cart extends ChangeNotifier {
       row.count = quantity;
       notifyListeners();
     }
+  }
+
+  void applyDiscount(double discount) {
+    _discountRate = discount;
+    notifyListeners();
   }
 
   Future<ChargeBreakdown> generateBreakdown(ShopistApi api) async {
@@ -107,13 +127,15 @@ class Cart extends ChangeNotifier {
     );
     await unblockedSleep(SleepDuration.long);
 
-    final orderTotal = orderValue + tax + shipping;
+    final discount = _discountRate * orderValue;
+
+    final orderTotal = orderValue + tax + shipping - discount;
 
     return ChargeBreakdown(
       orderValue: orderValue,
       tax: tax,
       shipping: shipping,
-      discount: null,
+      discount: discount,
       total: orderTotal,
     );
   }
