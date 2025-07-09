@@ -14,6 +14,7 @@ import '../api/models.dart';
 import '../api/shopist_api.dart';
 import '../cart.dart';
 import '../main.dart';
+import 'checkout_screen.dart';
 
 final currencyFormatter = NumberFormat.currency(symbol: '€');
 
@@ -35,9 +36,6 @@ class CartScreen extends StatefulWidget {
 class _CartScreenState extends State<CartScreen>
     with RouteAware, DatadogRouteAwareMixin {
   Cart? cart;
-  Future<void>? _updateCartFuture;
-  ChargeBreakdown? _breakdown;
-  DateTime? _pushTime;
 
   double totalAmount = 0.0;
   bool performingPurchase = false;
@@ -45,21 +43,19 @@ class _CartScreenState extends State<CartScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _updateCartFuture = _updateCart();
+    _updateCart();
   }
 
   @override
   void didPush() {
     super.didPush();
-    _pushTime = DateTime.now();
+    _updateCart();
   }
 
   Future<void> _updateCart() async {
     cart = Provider.of<Cart>(context);
 
     final api = Provider.of<ShopistApi>(context, listen: false);
-
-    _breakdown = await cart?.generateBreakdown(api);
 
     globalLogger?.info('Cart is shown with ${cart?.items.length} items');
 
@@ -108,128 +104,67 @@ class _CartScreenState extends State<CartScreen>
     );
   }
 
-  Future<void> _showSimpleAlert(String title, String text) {
-    return showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(title),
-        content: Text(text),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Ok'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _performPurchase() async {
-    if (cart?.items.isNotEmpty ?? false) {
-      DatadogSdk.instance.rum?.addAttribute('hasPurchased', true);
-      if (_pushTime != null) {
-        final duration = DateTime.now().difference(_pushTime!);
-        final time = duration.inMilliseconds / 1000;
-        globalLogger?.info('Pay tapped in ${time.toStringAsFixed(2)} seconds');
-      }
-
-      setState(() {
-        performingPurchase = true;
-      });
-
-      final api = Provider.of<ShopistApi>(context, listen: false);
-      final payment = Payment(checkout: Checkout.random());
-
-      try {
-        randomException();
-        await api.checkout(payment, null);
-        DatadogSdk.instance.rum?.addAction(
-            RumActionType.custom, 'Purchase', {'purchaseAmount': totalAmount});
-        await _showSimpleAlert('Nice!', 'Your order has been placed!');
-        cart?.clear();
-        Navigator.of(context).pop();
-      } on ShopistApiException {
-        DatadogSdk.instance.rum
-            ?.addAction(RumActionType.custom, 'Purchase failed');
-        await _showSimpleAlert(
-            'Uh oh..', 'Sorry, there was an error processing your request.');
-      } finally {
-        if (mounted) {
-          setState(() {
-            performingPurchase = false;
-          });
-        }
-      }
-    }
+  void _checkoutTapped() {
+    Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
   }
 
   @override
   Widget build(BuildContext context) {
     var items = cart?.items ?? <CartRow>[];
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: Scaffold(
-            appBar: AppBar(
-              title: const Text('Cart'),
-              leading: const CloseButton(),
-            ),
-            floatingActionButton: FutureBuilder(
-                future: _updateCartFuture,
-                builder: (context, snapshot) {
-                  return snapshot.connectionState == ConnectionState.done
-                      ? FloatingActionButton(
-                          child: performingPurchase
-                              ? const CircularProgressIndicator(
-                                  color: Colors.white)
-                              : const Icon(Icons.credit_card),
-                          onPressed: _performPurchase,
-                        )
-                      : Container();
-                }),
-            body: ListView.builder(
-              padding: const EdgeInsets.only(
-                // Allow scrolling over the FAB
-                bottom: kFloatingActionButtonMargin + 64,
+    final theme = Theme.of(context);
+    return items.isNotEmpty
+        ? Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.only(
+                    // Allow scrolling over the FAB
+                    bottom: kFloatingActionButtonMargin + 64,
+                  ),
+                  itemCount: items.length,
+                  itemBuilder: (context, index) {
+                    var row = items[index];
+                    return CartProductRow(
+                      row: row,
+                      onQuantityChanged: (newQuantity) =>
+                          _onProductCountChanged(row.product, newQuantity),
+                    );
+                  },
+                ),
               ),
-              itemCount: items.length + 1,
-              itemBuilder: (context, index) {
-                if (index < items.length) {
-                  var row = items[index];
-                  return CartProductRow(
-                    row: row,
-                    onQuantityChanged: (newQuantity) =>
-                        _onProductCountChanged(row.product, newQuantity),
-                  );
-                } else {
-                  return FutureBuilder(
-                    future: _updateCartFuture,
-                    builder: (context, snapshot) {
-                      return Stack(
-                        children: [
-                          if (snapshot.connectionState ==
-                                  ConnectionState.done &&
-                              _breakdown != null)
-                            ChargeBreakdownWidget(
-                              chargeBreakdown: _breakdown!,
-                            ),
-                          if (snapshot.connectionState != ConnectionState.done)
-                            const Center(
-                              child: CircularProgressIndicator(),
-                            )
-                        ],
-                      );
-                    },
-                  );
-                }
-              },
-            ),
-          ),
-        ),
-      ),
-    );
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Subtotal: ${cart?.formatedSubtotal ?? '€0.00'}',
+                        style: theme.textTheme.titleLarge!
+                            .copyWith(fontWeight: FontWeight.bold)),
+                    GestureDetector(
+                      onTap: _checkoutTapped,
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                            color: Colors.black,
+                            borderRadius: BorderRadius.all(Radius.circular(8))),
+                        child: Center(
+                          child: Text(
+                            'Checkout',
+                            style: theme.textTheme.bodyLarge!
+                                .copyWith(color: Colors.white),
+                          ),
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            ],
+          )
+        : const Center(
+            child: Text('Your cart is empty'),
+          );
   }
 }
 
@@ -343,57 +278,6 @@ class QuantityWidget extends StatelessWidget {
           )
         ],
       ),
-    );
-  }
-}
-
-class ChargeBreakdownWidget extends StatelessWidget {
-  final ChargeBreakdown chargeBreakdown;
-
-  const ChargeBreakdownWidget({Key? key, required this.chargeBreakdown})
-      : super(key: key);
-
-  Widget chargeRow(String name, double? amount) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(name),
-          ),
-          Text(currencyFormatter.format(amount ?? 0.0)),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      children: [
-        chargeRow('Order Value', chargeBreakdown.orderValue),
-        chargeRow('Tax', chargeBreakdown.tax),
-        chargeRow('Shipping', chargeBreakdown.shipping),
-        chargeRow('Discount', chargeBreakdown.discount),
-        Container(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Total',
-                  style: theme.textTheme.headlineSmall,
-                ),
-              ),
-              Text(
-                currencyFormatter.format(chargeBreakdown.total),
-                style: theme.textTheme.headlineSmall,
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

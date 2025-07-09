@@ -7,8 +7,9 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shopist_flutter/screens/cart_screen.dart';
-import 'package:shopist_flutter/screens/catalog_screen.dart';
+import 'package:shopist_flutter/common_widgets/category_carousel.dart';
+import 'package:shopist_flutter/common_widgets/product_card.dart';
+import 'package:shopist_flutter/common_widgets/product_carousel.dart';
 import 'package:shopist_flutter/screens/home_screen.dart';
 import 'package:shopist_flutter/testing_components/scenario.dart';
 
@@ -18,7 +19,7 @@ Future<void> runScenario(WidgetTester tester, Scenario scenario) async {
   var itemCount = 0;
   while (itemCount < scenario.targetPurchasesCount) {
     try {
-      if (!await tester.waitFor(find.byType(GridView))) {
+      if (!await tester.waitFor(find.byType(CategoryCarousel))) {
         // Scenario failure
         break;
       }
@@ -52,12 +53,46 @@ Future<void> runScenario(WidgetTester tester, Scenario scenario) async {
 Future<void> _scrollRandomly(WidgetTester tester) async {
   final scrollTimes = _testRandom.nextInt(5);
   for (var i = 0; i < scrollTimes; ++i) {
-    final scrollAmount = _testRandom.nextInt(500) + 150;
+    final scrollAmount = _testRandom.nextInt(200) + 150;
     final multiple = _testRandom.nextInt(3) == 0 ? 1 : -1;
-    await tester.drag(
-      find.byType(GridView),
-      Offset(0, (scrollAmount * multiple).toDouble()),
-    );
+
+    final shouldDoHomeScroll =
+        find.byType(ProductCarousel).evaluate().isNotEmpty;
+    if (shouldDoHomeScroll) {
+      switch (_testRandom.nextInt(3)) {
+        case 0:
+          final newArrivals =
+              find.widgetWithText(ProductCarousel, 'NEW ARRIVALS');
+          await Scrollable.ensureVisible(tester.element(newArrivals));
+          await tester.drag(
+            newArrivals,
+            Offset((scrollAmount * multiple).toDouble(), 0),
+          );
+          break;
+        case 1:
+          final categories = find.byType(CategoryCarousel);
+          await Scrollable.ensureVisible(tester.element(categories));
+          await tester.drag(
+            categories,
+            Offset((scrollAmount * multiple).toDouble(), 0),
+          );
+          break;
+        case 2:
+          final featured =
+              find.widgetWithText(ProductCarousel, 'FEATURED PRODUCTS');
+          await Scrollable.ensureVisible(tester.element(featured));
+          await tester.drag(
+            featured,
+            Offset((scrollAmount * multiple).toDouble(), 0),
+          );
+          break;
+      }
+    } else {
+      await tester.drag(
+        find.byType(GridView),
+        Offset(0, (scrollAmount * multiple).toDouble()),
+      );
+    }
     // Let things settle
     await Future.delayed(const Duration(seconds: 1));
     await tester.pumpAndSettle();
@@ -65,9 +100,21 @@ Future<void> _scrollRandomly(WidgetTester tester) async {
 }
 
 Future<void> _tapCategory(WidgetTester tester) async {
-  final cards = find.byType(CategoryTile);
+  final cards = find.byType(CategoryCard);
   final card = cards.random();
-  await Scrollable.ensureVisible(tester.element(card), alignment: 0.5);
+  await Scrollable.ensureVisible(
+    tester.element(find.byType(CategoryCarousel)),
+    alignment: 0.5,
+    alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+  );
+  await tester.pumpAndSettle();
+  await Scrollable.ensureVisible(
+    tester.element(card),
+    alignment: 0.0,
+    alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+  );
+  await tester.ensureVisible(card);
+  await tester.pumpAndSettle();
   await tester.tap(card);
   await tester.pumpAndSettle();
 }
@@ -76,6 +123,7 @@ Future<void> _tapProduct(WidgetTester tester) async {
   final cards = find.byType(ProductCard);
   final card = cards.random();
   await Scrollable.ensureVisible(tester.element(card), alignment: 0.5);
+  await tester.pumpAndSettle();
   await tester.tap(card);
   await tester.pumpAndSettle();
 }
@@ -89,7 +137,7 @@ Future<void> _returnHome(WidgetTester tester) async {
 }
 
 Future<bool> _addToCart(WidgetTester tester) async {
-  var button = find.widgetWithText(ElevatedButton, 'Add To Cart');
+  var button = find.widgetWithIcon(CircleAvatar, Icons.add_shopping_cart);
   if (button.evaluate().isNotEmpty) {
     await tester.tap(button);
     await tester.pumpAndSettle();
@@ -99,13 +147,13 @@ Future<bool> _addToCart(WidgetTester tester) async {
 }
 
 Future<void> _checkout(WidgetTester tester) async {
-  var cart = find.widgetWithIcon(IconButton, Icons.shopping_cart);
+  var cart = find.byIcon(Icons.shopping_cart);
   await tester.tap(cart);
   await tester.pumpAndSettle();
 
-  await tester.waitFor(find.byType(ChargeBreakdownWidget));
-  await tester
-      .tap(find.widgetWithIcon(FloatingActionButton, Icons.credit_card));
+  await tester.tap(find.text('Checkout'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('Checkout'));
 
   await tester.waitFor(find.byType(AlertDialog));
   await tester.tap(find.widgetWithText(TextButton, 'Ok'));
@@ -121,11 +169,13 @@ extension Waiter on WidgetTester {
     var endTime = DateTime.now().add(timeout);
     bool wasFound = false;
     while (DateTime.now().isBefore(endTime) && !wasFound) {
+      // ignore: avoid_print
       print('Looking for $finder');
       final element = finder.evaluate().firstOrNull;
       if (element != null) {
         wasFound = condition != null ? condition(element) : true;
       }
+      // ignore: avoid_print
       print('... found: $wasFound');
       await pump();
       await Future.delayed(const Duration(milliseconds: 100));

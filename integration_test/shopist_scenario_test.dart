@@ -3,6 +3,7 @@
 // Copyright 2019-Present Datadog, Inc.
 
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
+import 'package:datadog_session_replay/datadog_session_replay.dart';
 import 'package:datadog_tracking_http_client/datadog_tracking_http_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -27,6 +28,7 @@ void main() {
 
   testWidgets("${scenario.user.name}'s Scenario", (tester) async {
     WidgetsFlutterBinding.ensureInitialized();
+    WidgetController.hitTestWarningShouldBeFatal = true;
 
     await _initializeDatadog(scenario);
     app.scenario = scenario;
@@ -58,7 +60,10 @@ Future<void> _initializeDatadog(Scenario scenario) async {
       reportFlutterPerformance: true,
       longTaskThreshold: 0.3,
     ),
-  )..enableHttpTracking();
+  )
+    ..enableHttpTracking()
+    ..enableSessionReplay(
+        DatadogSessionReplayConfiguration(replaySampleRate: 1.0));
 
   DatadogSdk.instance.sdkVerbosity = CoreLoggerLevel.debug;
 

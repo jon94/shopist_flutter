@@ -2,19 +2,19 @@
 // This product includes software developed at Datadog (https://www.datadoghq.com/).
 // Copyright 2019-2022 Datadog, Inc.
 
+import 'package:badges/badges.dart' as badge;
 import 'package:datadog_flutter_plugin/datadog_flutter_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:transparent_image/transparent_image.dart';
 
 import '../api/models.dart';
 import '../api/shopist_api.dart';
+import '../cart.dart';
 import '../common_widgets/loading_widget.dart';
-import '../common_widgets/scroll_listener.dart';
-import '../common_widgets/shopist_scaffold.dart';
 import '../main.dart';
-import '../testing_components/sleeps.dart';
-import 'catalog_screen.dart';
+import 'cart_screen.dart';
+import 'dashboard_screen.dart';
+import 'profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -23,9 +23,11 @@ class HomeScreen extends StatefulWidget {
   _HomeScreenState createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with RouteAware, DatadogRouteAwareMixin {
   static bool didLogCurrentScenario = false;
 
+  int _currentTab = 0;
   Future<List<Category>>? _loadingFuture;
 
   @override
@@ -46,92 +48,78 @@ class _HomeScreenState extends State<HomeScreen> {
     return categories;
   }
 
-  void _onItemTapped(Category category) {
-    _performHeavyCalculations();
-    Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => CatalogScreen(category: category)));
+  Widget _buildCurrentTab(BuildContext context) {
+    return switch (_currentTab) {
+      0 => const DashboardScreen(),
+      1 => const CartScreen(),
+      2 => const ProfileScreen(),
+      _ => const Placeholder(),
+    };
   }
 
-  void _performHeavyCalculations() {
-    // ignore: avoid_print
-    print('❌ Blocking main thread at ${DateTime.now()}');
-    blockedSleep(SleepDuration.medium);
-    // ignore: avoid_print
-    print('✅ Unblocking main thread!');
+  String _getTitle() {
+    return switch (_currentTab) {
+      0 => 'Couch Cache',
+      1 => 'Cart',
+      2 => 'Profile',
+      _ => 'Unknown',
+    }
+        .toUpperCase();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ShopistScaffold(
-      title: const Text('Categories'),
+    final cart = Provider.of<Cart>(context, listen: true);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          _getTitle(),
+          style: const TextStyle(
+            fontFamily: 'Futura',
+            fontWeight: FontWeight.bold,
+            fontSize: 30,
+          ),
+        ),
+      ),
       body: LoadingWidget(
         future: _loadingFuture!,
         builder: (context, List<Category> data) {
           return Container(
             padding: const EdgeInsets.all(8),
-            child: ScrollListener(
-              child: GridView.builder(
-                itemCount: data.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 1,
-                ),
-                itemBuilder: (context, i) => CategoryTile(
-                  category: data[i],
-                  onTap: () => _onItemTapped(data[i]),
-                ),
-              ),
-            ),
+            child: _buildCurrentTab(context),
           );
         },
       ),
-    );
-  }
-}
-
-class CategoryTile extends StatelessWidget {
-  final Category category;
-  final VoidCallback onTap;
-
-  const CategoryTile({
-    Key? key,
-    required this.category,
-    required this.onTap,
-  }) : super(key: key);
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(12),
-      child: AspectRatio(
-        aspectRatio: 4 / 3,
-        child: RumUserActionAnnotation(
-          description: category.title,
-          child: GestureDetector(
-            onTap: onTap,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: Container(color: theme.splashColor),
-                ),
-                Positioned.fill(
-                  child: FadeInImage.memoryNetwork(
-                    placeholder: kTransparentImage,
-                    image: category.cover,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                Center(
-                  child: Text(
-                    category.title,
-                    style: theme.textTheme.displaySmall
-                        ?.copyWith(color: Colors.white),
-                  ),
-                )
-              ],
-            ),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentTab,
+        items: [
+          const BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
           ),
-        ),
+          BottomNavigationBarItem(
+            icon: badge.Badge(
+              position: badge.BadgePosition.topEnd(top: -15, end: -10),
+              badgeColor: Colors.redAccent,
+              showBadge: cart.items.isNotEmpty,
+              shape: badge.BadgeShape.circle,
+              badgeContent: Text(
+                cart.items.length > 9 ? '9+' : cart.items.length.toString(),
+                style: const TextStyle(color: Colors.white),
+              ),
+              animationType: badge.BadgeAnimationType.scale,
+              child: const Icon(Icons.shopping_cart),
+            ),
+            label: 'Cart',
+          ),
+          const BottomNavigationBarItem(
+              icon: Icon(Icons.person), label: 'Profile'),
+        ],
+        onTap: (value) {
+          setState(() {
+            _currentTab = value;
+          });
+        },
       ),
     );
   }

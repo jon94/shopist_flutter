@@ -16,16 +16,20 @@ stages:
     - export PATH=$PATH:$HOME/.pub-cache/bin
     - flutter upgrade
     - flutter --version
+    - dart pub global activate melos
     - xcode-select -p
     - xcodebuild -runFirstLaunch
     - xcodebuild -downloadPlatform iOS
     - git -C ../dd-sdk-flutter pull || git clone https://github.com/DataDog/dd-sdk-flutter.git ../dd-sdk-flutter
-    - pushd ../dd-sdk-flutter/packages/datadog_flutter_plugin
-    - flutter pub get
-    - flutter pub run build_runner build --delete-conflicting-outputs
+    - pushd ../dd-sdk-flutter
+    - melos bootstrap
+    - melos prepare
     - popd
     - flutter pub get
     - flutter pub run build_runner build --delete-conflicting-outputs
+    - pushd ios
+    - pod update --repo-update
+    - popd
     # Generate env
     - vault login -method=aws -no-print
     - export DD_CLIENT_TOKEN=$(vault kv get -field=client_token kv/aws/arn:aws:iam::486234852809:role/ci-shopist_flutter/keys)

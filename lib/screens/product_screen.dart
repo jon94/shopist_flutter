@@ -7,10 +7,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../api/models.dart';
+import '../api/product_details.dart';
 import '../api/shopist_api.dart';
 import '../cart.dart';
 import '../common_widgets/card_hero.dart';
-import '../common_widgets/shopist_scaffold.dart';
+import '../common_widgets/loading_widget.dart';
 import '../main.dart';
 
 class ProductScreen extends StatefulWidget {
@@ -27,6 +28,9 @@ class ProductScreen extends StatefulWidget {
 
 class _ProductScreenState extends State<ProductScreen>
     with RouteAware, DatadogRouteAwareMixin {
+  Future<ProductDetails>? _loadingFuture;
+  ProductDetails? _details;
+
   @override
   void didPush() {
     super.didPush();
@@ -34,63 +38,147 @@ class _ProductScreenState extends State<ProductScreen>
     final api = Provider.of<ShopistApi>(context, listen: false);
     DatadogSdk.instance.rum?.addFeatureFlagEvaluation(
         'add_to_cart_button', api.featureFlagEvaluation);
+
+    _loadingFuture = _loadProductDetails();
+  }
+
+  Future<ProductDetails>? _loadProductDetails() async {
+    final api = Provider.of<ShopistApi>(context, listen: false);
+    _details = await api.getProductDetails(widget.product);
+    return _details!;
   }
 
   void _addToCart() {
     final cart = Provider.of<Cart>(context, listen: false);
-    if (cart.hasProduct(widget.product)) {
-      cart.remove(widget.product);
-    } else {
-      cart.add(widget.product);
-      crashRandomly();
-    }
-    DatadogSdk.instance.rum?.addAttribute('hasPurchased', false);
+    cart.add(widget.product);
+    crashRandomly();
+  }
+
+  void _toggleFavorite() {
+    var api = Provider.of<ShopistApi>(context, listen: false);
+    bool isFavorite = api.isFavorite(widget.product);
+
+    setState(() {
+      api.setIsFavorite(widget.product, !isFavorite);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final api = Provider.of<ShopistApi>(context, listen: false);
     final theme = Theme.of(context);
+    const subtextStyle = TextStyle(fontSize: 14, color: Colors.grey);
 
-    return ShopistScaffold(
-      title: Text(widget.product.name),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            AspectRatio(
-              aspectRatio: 4 / 3,
-              child: CardHero(
-                heroTag: widget.product.cover,
-                imageUrl: widget.product.cover,
-              ),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.product.name),
+        actions: [
+          IconButton(
+            onPressed: _toggleFavorite,
+            icon: Icon(
+              api.isFavorite(widget.product)
+                  ? Icons.favorite
+                  : Icons.favorite_border,
             ),
-            Container(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    widget.product.name,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  Text(
-                    widget.product.formattedPrice,
-                    style: theme.textTheme.headlineSmall,
-                  )
-                ],
+          )
+        ],
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              AspectRatio(
+                aspectRatio: 4 / 3,
+                child: CardHero(
+                  heroTag: widget.product.cover,
+                  imageUrl: widget.product.cover,
+                ),
               ),
-            ),
-            ElevatedButton(
-              onPressed: _addToCart,
-              child: Consumer<Cart>(
-                builder: (_, cart, __) => Text(cart.hasProduct(widget.product)
-                    ? 'Remove From Cart'
-                    : 'Add To Cart'),
-              ),
-            ),
-          ],
+              LoadingWidget(
+                future: _loadingFuture!,
+                builder: (context, data) {
+                  return Container(
+                    alignment: Alignment.centerLeft,
+                    padding: const EdgeInsets.all(16),
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                widget.product.formattedPrice,
+                                style: theme.textTheme.headlineSmall,
+                              ),
+                              CircleAvatar(
+                                backgroundColor: Colors.black,
+                                child: IconButton(
+                                  color: Colors.white,
+                                  highlightColor: Colors.green,
+                                  onPressed: _addToCart,
+                                  icon: const Icon(
+                                    Icons.add_shopping_cart,
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 5,
+                          children: [
+                            Text('Product ID: #${widget.product.id}',
+                                style: subtextStyle),
+                            _DetailItem(
+                              title: 'Designer',
+                              value: data.designerName,
+                            ),
+                            _DetailItem(
+                              title: 'Materials & Finishes',
+                              value: data.materials,
+                            ),
+                            const Text('About'),
+                            Text(data.description),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              )
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _DetailItem extends StatelessWidget {
+  final String title;
+  final String value;
+
+  const _DetailItem({required this.title, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    const headingStyle = TextStyle(fontSize: 14);
+    const subtextStyle = TextStyle(fontSize: 14, color: Colors.grey);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: headingStyle,
+        ),
+        Text(
+          value,
+          style: subtextStyle,
+        ),
+      ],
     );
   }
 }
