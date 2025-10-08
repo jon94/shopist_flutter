@@ -63,7 +63,13 @@ Future<void> _initializeDatadog(Scenario scenario) async {
   )
     ..enableHttpTracking()
     ..enableSessionReplay(
-        DatadogSessionReplayConfiguration(replaySampleRate: 1.0));
+      DatadogSessionReplayConfiguration(
+        replaySampleRate: 1.0,
+        imagePrivacyLevel: ImagePrivacyLevel.maskNone,
+        textAndInputPrivacyLevel: TextAndInputPrivacyLevel.maskSensitiveInputs,
+        touchPrivacyLevel: TouchPrivacyLevel.show,
+      ),
+    );
 
   DatadogSdk.instance.sdkVerbosity = CoreLoggerLevel.debug;
 

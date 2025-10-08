@@ -61,7 +61,9 @@ Future<void> _initializeDatadog() async {
     ..enableHttpTracking()
     ..enableSessionReplay(DatadogSessionReplayConfiguration(
       replaySampleRate: 1.0,
+      imagePrivacyLevel: ImagePrivacyLevel.maskNone,
       textAndInputPrivacyLevel: TextAndInputPrivacyLevel.maskSensitiveInputs,
+      touchPrivacyLevel: TouchPrivacyLevel.show,
     ));
 
   return await DatadogSdk.instance
