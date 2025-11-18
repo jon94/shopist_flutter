@@ -10,8 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.2
-  datadog_flutter_plugin: ^2.10.0
-  datadog_tracking_http_client: ^2.2.0
+  datadog_flutter_plugin: ^3.0.0
+  datadog_tracking_http_client: ^3.0.0
   datadog_session_replay:
     path: ../dd-sdk-flutter/packages/datadog_session_replay
   collection: ^1.15.0

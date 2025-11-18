@@ -1,3 +1,7 @@
 dependency_overrides:
   datadog_flutter_plugin:
     path: ../dd-sdk-flutter/packages/datadog_flutter_plugin
+  datadog_inappwebview_tracking:
+    path: ../dd-sdk-flutter/packages/datadog_inappwebview_tracking
+  datadog_tracking_http_client:
+    path: ../dd-sdk-flutter/packages/datadog_tracking_http_client

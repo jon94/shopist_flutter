@@ -1,28 +1,28 @@
 PODS:
   - datadog_flutter_plugin (0.0.1):
-    - DatadogCore (~> 2)
-    - DatadogCrashReporting (~> 2)
-    - DatadogInternal (~> 2)
-    - DatadogLogs (~> 2)
-    - DatadogRUM (~> 2)
+    - DatadogCore (~> 3)
+    - DatadogCrashReporting (~> 3)
+    - DatadogInternal (~> 3)
+    - DatadogLogs (~> 3)
+    - DatadogRUM (~> 3)
     - DictionaryCoder (= 1.2.0)
     - Flutter
   - datadog_inappwebview_tracking (0.0.1):
-    - DatadogCore (~> 2.20)
+    - DatadogCore (~> 3.0)
     - Flutter
   - datadog_session_replay (0.0.1):
-    - DatadogCore (~> 2)
+    - DatadogCore (~> 3)
     - Flutter
-  - DatadogCore (2.30.0):
-    - DatadogInternal (= 2.30.0)
-  - DatadogCrashReporting (2.30.0):
-    - DatadogInternal (= 2.30.0)
+  - DatadogCore (3.2.0):
+    - DatadogInternal (= 3.2.0)
+  - DatadogCrashReporting (3.2.0):
+    - DatadogInternal (= 3.2.0)
     - PLCrashReporter (~> 1.12.0)
-  - DatadogInternal (2.30.0)
-  - DatadogLogs (2.30.0):
-    - DatadogInternal (= 2.30.0)
-  - DatadogRUM (2.30.0):
-    - DatadogInternal (= 2.30.0)
+  - DatadogInternal (3.2.0)
+  - DatadogLogs (3.2.0):
+    - DatadogInternal (= 3.2.0)
+  - DatadogRUM (3.2.0):
+    - DatadogInternal (= 3.2.0)
   - DictionaryCoder (1.2.0)
   - Flutter (1.0.0)
   - flutter_inappwebview_ios (0.0.1):
@@ -82,14 +82,14 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/shared_preferences_foundation/darwin"
 
 SPEC CHECKSUMS:
-  datadog_flutter_plugin: dae31b2f0e5755d091601d8c8108fe86528085fd
-  datadog_inappwebview_tracking: 32fbbfd207e0a271d2ac13e788f5dc7080f8454d
-  datadog_session_replay: 65da9f52202889d5299b83c32da652b4442b8079
-  DatadogCore: 5c01290a3b60b27bf49aa958f2e339c738364d9e
-  DatadogCrashReporting: 11286d48ab61baeb2b41b945c7c0d4ef23db317d
-  DatadogInternal: 7aeb48e254178a0c462c3953dc0a8a8d64499a93
-  DatadogLogs: 4324739de62a6059e07d70bf6ceceed78764edeb
-  DatadogRUM: f36949a38285f3b240a7be577d425f8518e087d4
+  datadog_flutter_plugin: 64adc7ef089a1328c78fd4fab24e49afa09d95a5
+  datadog_inappwebview_tracking: 55c689c03785deda5368fc56f7d2d8e9d846d9f4
+  datadog_session_replay: 8e4f4a520f20feb2916c623c011a53ba63f8d77f
+  DatadogCore: 8f360d91ec79c8799e753ec1abe3169911ee50fa
+  DatadogCrashReporting: 0a392c47eaf0294df7e04c9ae113e97612af63b3
+  DatadogInternal: 291b5ad0142280a651ab196ebd30dcd1d37cf6ff
+  DatadogLogs: 3ce559b785c8013911be4777845e46202046e618
+  DatadogRUM: f26899d603f1797b4a41e00b5ee1aa0f6c972ef2
   DictionaryCoder: f7115fcd074c8301e91f2eb862da1ea7d0385e61
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
   flutter_inappwebview_ios: 6f63631e2c62a7c350263b13fa5427aedefe81d4
