@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../api/models.dart';
 import '../api/shopist_api.dart';
 import '../cart.dart';
+import '../feature_operations.dart';
 import '../main.dart';
 import 'cart_screen.dart';
 
@@ -37,6 +38,8 @@ class _CheckoutScreenState extends State<CheckoutScreen>
     super.didPush();
     _pushTime = DateTime.now();
     _createChargeBreakdown();
+    DatadogSdk.instance.rum
+        ?.succeedFeatureOperation(FeatureOperationNames.displayCheckout);
   }
 
   @override

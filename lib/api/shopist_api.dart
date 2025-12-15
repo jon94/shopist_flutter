@@ -40,7 +40,7 @@ class ShopistApi {
       return jsonBody.map((e) => Category.fromJson(e)).toList();
     }
 
-    return [];
+    throw Exception('Request failed. Returned ${response.statusCode}');
   }
 
   Future<List<Product>> getProducts(Category category) async {

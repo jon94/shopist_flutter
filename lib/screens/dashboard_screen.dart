@@ -9,6 +9,7 @@ import '../common_widgets/category_carousel.dart';
 import '../common_widgets/loading_widget.dart';
 import '../common_widgets/product_carousel.dart';
 import '../common_widgets/scroll_listener.dart';
+import '../feature_operations.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -35,12 +36,55 @@ class _DashboardScreenState extends State<DashboardScreen>
   Future<void> _performLoad() async {
     var api = Provider.of<ShopistApi>(context, listen: false);
 
-    _categories = await api.getCategories();
+    final rum = DatadogSdk.instance.rum;
+    try {
+      rum?.startFeatureOperation(FeatureOperationNames.loadDashboardCategories);
+      final categories = await api.getCategories();
+      _categories = categories;
+      rum?.succeedFeatureOperation(
+          FeatureOperationNames.loadDashboardCategories);
+    } catch (e) {
+      rum?.failFeatureOperation(FeatureOperationNames.loadDashboardCategories,
+          RumFeatureOperationFailureReason.error,
+          attributes: {'error': e.toString()});
+    }
+
     if (_categories case final categories?) {
-      _newProducts = await api.getProducts(categories.first);
-      _newProducts = _newProducts?.slice(0, 6);
-      _featuredProducts = await api.getProducts(categories.last);
-      _featuredProducts = _featuredProducts?.slice(0, 6);
+      try {
+        rum?.startFeatureOperation(FeatureOperationNames.loadDashboardItems,
+            operationKey: FeatureOperationNames.firstCategory);
+        _newProducts = await api.getProducts(categories.first);
+        _newProducts = _newProducts?.slice(0, 6);
+        rum?.succeedFeatureOperation(FeatureOperationNames.loadDashboardItems,
+            operationKey: FeatureOperationNames.firstCategory);
+      } catch (e) {
+        rum?.failFeatureOperation(
+          FeatureOperationNames.loadDashboardItems,
+          RumFeatureOperationFailureReason.error,
+          operationKey: FeatureOperationNames.firstCategory,
+          attributes: {
+            'error': e.toString(),
+          },
+        );
+      }
+
+      try {
+        rum?.startFeatureOperation(FeatureOperationNames.loadDashboardItems,
+            operationKey: FeatureOperationNames.lastCategory);
+        _featuredProducts = await api.getProducts(categories.last);
+        _featuredProducts = _featuredProducts?.slice(0, 6);
+        rum?.succeedFeatureOperation(FeatureOperationNames.loadDashboardItems,
+            operationKey: FeatureOperationNames.lastCategory);
+      } catch (e) {
+        rum?.failFeatureOperation(
+          FeatureOperationNames.loadDashboardItems,
+          RumFeatureOperationFailureReason.error,
+          operationKey: FeatureOperationNames.lastCategory,
+          attributes: {
+            'error': e.toString(),
+          },
+        );
+      }
     }
     setState(() {});
   }

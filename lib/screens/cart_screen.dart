@@ -13,6 +13,7 @@ import 'package:provider/provider.dart';
 import '../api/models.dart';
 import '../api/shopist_api.dart';
 import '../cart.dart';
+import '../feature_operations.dart';
 import '../main.dart';
 import 'checkout_screen.dart';
 
@@ -105,6 +106,8 @@ class _CartScreenState extends State<CartScreen>
   }
 
   void _checkoutTapped() {
+    DatadogSdk.instance.rum
+        ?.startFeatureOperation(FeatureOperationNames.displayCheckout);
     Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => const CheckoutScreen()));
   }

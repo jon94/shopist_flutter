@@ -7,12 +7,13 @@ PODS:
     - DatadogRUM (~> 3)
     - DictionaryCoder (= 1.2.0)
     - Flutter
-  - datadog_inappwebview_tracking (0.0.1):
-    - DatadogCore (~> 3.0)
-    - Flutter
   - datadog_session_replay (0.0.1):
     - DatadogCore (~> 3)
     - Flutter
+  - datadog_webview_tracking (0.0.1):
+    - DatadogWebViewTracking (~> 3)
+    - Flutter
+    - webview_flutter_wkwebview
   - DatadogCore (3.2.0):
     - DatadogInternal (= 3.2.0)
   - DatadogCrashReporting (3.2.0):
@@ -23,34 +24,31 @@ PODS:
     - DatadogInternal (= 3.2.0)
   - DatadogRUM (3.2.0):
     - DatadogInternal (= 3.2.0)
+  - DatadogWebViewTracking (3.2.0):
+    - DatadogInternal (= 3.2.0)
   - DictionaryCoder (1.2.0)
   - Flutter (1.0.0)
-  - flutter_inappwebview_ios (0.0.1):
-    - Flutter
-    - flutter_inappwebview_ios/Core (= 0.0.1)
-    - OrderedSet (~> 6.0.3)
-  - flutter_inappwebview_ios/Core (0.0.1):
-    - Flutter
-    - OrderedSet (~> 6.0.3)
   - integration_test (0.0.1):
     - Flutter
   - objective_c (0.0.1):
     - Flutter
-  - OrderedSet (6.0.3)
   - PLCrashReporter (1.12.0)
   - shared_preferences_foundation (0.0.1):
+    - Flutter
+    - FlutterMacOS
+  - webview_flutter_wkwebview (0.0.1):
     - Flutter
     - FlutterMacOS
 
 DEPENDENCIES:
   - datadog_flutter_plugin (from `.symlinks/plugins/datadog_flutter_plugin/ios`)
-  - datadog_inappwebview_tracking (from `.symlinks/plugins/datadog_inappwebview_tracking/ios`)
   - datadog_session_replay (from `.symlinks/plugins/datadog_session_replay/ios`)
+  - datadog_webview_tracking (from `.symlinks/plugins/datadog_webview_tracking/ios`)
   - Flutter (from `Flutter`)
-  - flutter_inappwebview_ios (from `.symlinks/plugins/flutter_inappwebview_ios/ios`)
   - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - objective_c (from `.symlinks/plugins/objective_c/ios`)
   - shared_preferences_foundation (from `.symlinks/plugins/shared_preferences_foundation/darwin`)
+  - webview_flutter_wkwebview (from `.symlinks/plugins/webview_flutter_wkwebview/darwin`)
 
 SPEC REPOS:
   trunk:
@@ -59,45 +57,45 @@ SPEC REPOS:
     - DatadogInternal
     - DatadogLogs
     - DatadogRUM
+    - DatadogWebViewTracking
     - DictionaryCoder
-    - OrderedSet
     - PLCrashReporter
 
 EXTERNAL SOURCES:
   datadog_flutter_plugin:
     :path: ".symlinks/plugins/datadog_flutter_plugin/ios"
-  datadog_inappwebview_tracking:
-    :path: ".symlinks/plugins/datadog_inappwebview_tracking/ios"
   datadog_session_replay:
     :path: ".symlinks/plugins/datadog_session_replay/ios"
+  datadog_webview_tracking:
+    :path: ".symlinks/plugins/datadog_webview_tracking/ios"
   Flutter:
     :path: Flutter
-  flutter_inappwebview_ios:
-    :path: ".symlinks/plugins/flutter_inappwebview_ios/ios"
   integration_test:
     :path: ".symlinks/plugins/integration_test/ios"
   objective_c:
     :path: ".symlinks/plugins/objective_c/ios"
   shared_preferences_foundation:
     :path: ".symlinks/plugins/shared_preferences_foundation/darwin"
+  webview_flutter_wkwebview:
+    :path: ".symlinks/plugins/webview_flutter_wkwebview/darwin"
 
 SPEC CHECKSUMS:
   datadog_flutter_plugin: 64adc7ef089a1328c78fd4fab24e49afa09d95a5
-  datadog_inappwebview_tracking: 55c689c03785deda5368fc56f7d2d8e9d846d9f4
   datadog_session_replay: 8e4f4a520f20feb2916c623c011a53ba63f8d77f
+  datadog_webview_tracking: b51943c149b6418d4b0c239b40e9ad11ebd4dac2
   DatadogCore: 8f360d91ec79c8799e753ec1abe3169911ee50fa
   DatadogCrashReporting: 0a392c47eaf0294df7e04c9ae113e97612af63b3
   DatadogInternal: 291b5ad0142280a651ab196ebd30dcd1d37cf6ff
   DatadogLogs: 3ce559b785c8013911be4777845e46202046e618
   DatadogRUM: f26899d603f1797b4a41e00b5ee1aa0f6c972ef2
+  DatadogWebViewTracking: 6b2d5e5ab1e85481e458f9d0130294078549558b
   DictionaryCoder: f7115fcd074c8301e91f2eb862da1ea7d0385e61
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  flutter_inappwebview_ios: 6f63631e2c62a7c350263b13fa5427aedefe81d4
   integration_test: 252f60fa39af5e17c3aa9899d35d908a0721b573
   objective_c: 77e887b5ba1827970907e10e832eec1683f3431d
-  OrderedSet: e539b66b644ff081c73a262d24ad552a69be3a94
   PLCrashReporter: db59ef96fa3d25f3650040d02ec2798cffee75f2
   shared_preferences_foundation: fcdcbc04712aee1108ac7fda236f363274528f78
+  webview_flutter_wkwebview: 29eb20d43355b48fe7d07113835b9128f84e3af4
 
 PODFILE CHECKSUM: 73b37b7ed5028705a20d92ebeae80efdfd3c30f9
 
