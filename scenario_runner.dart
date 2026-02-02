@@ -36,6 +36,7 @@ Future<void> runScenario(int scenarioNumber, List<String> deviceIds) async {
     '--dart-define=scenarioNumber=$scenarioNumber',
   ]);
   unawaited(process.stdout.transform(utf8.decoder).forEach(print));
+  unawaited(process.stderr.transform(utf8.decoder).forEach(print));
   await process.exitCode;
 }
 
@@ -66,6 +67,7 @@ Future<void> runCrashScenario(String device) async {
       'integration_test/crash_random_scenario.dart',
     ]);
     unawaited(process.stdout.transform(utf8.decoder).forEach(print));
+    unawaited(process.stderr.transform(utf8.decoder).forEach(print));
     await process.exitCode;
   }
   print('Done.');
