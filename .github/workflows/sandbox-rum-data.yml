@@ -1,0 +1,65 @@
+name: Generate Sandbox RUM Data
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # every 6 hours
+  workflow_dispatch:          # manual trigger from Actions tab
+
+env:
+  GRADLE_OPTS: '-Xmx4096m'   # GHA runners have 7 GB; gradle.properties requests 12.8 GB
+
+jobs:
+  generate-rum-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clone dd-sdk-flutter
+        run: git clone https://github.com/DataDog/dd-sdk-flutter.git ../dd-sdk-flutter
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Bootstrap dd-sdk-flutter
+        run: |
+          export PATH="$PATH:$HOME/.pub-cache/bin"
+          dart pub global activate melos
+          cd ../dd-sdk-flutter
+          melos bootstrap
+          melos prepare || true   # may fail on iOS-specific steps; safe to ignore on Linux
+
+      - name: Install dependencies and generate code
+        run: |
+          export PATH="$PATH:$HOME/.pub-cache/bin"
+          flutter pub get
+          dart run build_runner build --delete-conflicting-outputs
+
+      - name: Generate .env
+        env:
+          DD_CLIENT_TOKEN: ${{ secrets.DD_CLIENT_TOKEN }}
+          DD_APPLICATION_ID: ${{ secrets.DD_APPLICATION_ID }}
+        run: ./generate_env.sh
+
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run scenarios on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: Nexus 6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          script: dart scenario_runner.dart --platform android 2
